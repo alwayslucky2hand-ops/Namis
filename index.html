@@ -1887,7 +1887,7 @@
           : Number(product.price);
 
         if (existingCartRow) {
-          existingCartRow.shopTime = ts.formatted;
+          if (!existingCartRow.shopTime) existingCartRow.shopTime = ts.formatted;
           existingCartRow.buyQty = targetQty;
           existingCartRow.subtotal = activeUnitPrice * targetQty;
           existingCartRow.memberType = member.memberType;
