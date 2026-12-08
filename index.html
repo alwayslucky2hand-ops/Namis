@@ -4854,15 +4854,19 @@
             renderAllViews();
 
             if (resData.url) {
-              const displayMoney = formatMoney(Number(resData.totalAmount || totalAmount), countryIso);
-              const twdLine = (countryIso !== 'TW' && resData.twdAmount)
-                ? `\n（刷卡將依即時匯率換算為 NT$ ${Number(resData.twdAmount).toLocaleString()}）`
-                : '';
-              alert(`訂單建立成功！\n單號：${resData.orderNo}\n結帳總金額：${displayMoney}${twdLine}\n即將為您跳轉至 PayUni 金流付款頁面...`);
-              if (isGasNativeEnv() && window.top) {
-                window.top.location.href = resData.url;
-              } else {
+              setInlineNotice('checkoutStatusNotice', '');
+              document.getElementById('cartDrawerBackdrop').classList.add('hidden');
+
+              if (!isGasNativeEnv()) {
                 window.location.href = resData.url;
+              } else {
+                const tempLink = document.createElement('a');
+                tempLink.href = resData.url;
+                tempLink.target = '_blank';
+                tempLink.rel = 'noopener noreferrer';
+                document.body.appendChild(tempLink);
+                tempLink.click();
+                document.body.removeChild(tempLink);
               }
             } else {
               document.getElementById('cartDrawerBackdrop').classList.add('hidden');
