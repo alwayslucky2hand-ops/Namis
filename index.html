@@ -8,24 +8,28 @@
 
   
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alwayslucky2hand-ops.github.io/Namis/" />
   <meta property="og:site_name" content="Namis 妍之馨" />
   <meta property="og:title" content="Namis 妍之馨｜會員商城" />
   <meta property="og:description" content="Namis 妍之馨會員專屬選品專櫃" />
-  <meta property="og:image" content="logo.jpg" />
+  <meta property="og:image" content="https://alwayslucky2hand-ops.github.io/Namis/logo.jpg" />
+  <meta property="og:image:secure_url" content="https://alwayslucky2hand-ops.github.io/Namis/logo.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="800" />
+  <meta property="og:image:height" content="800" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Namis 妍之馨｜會員商城" />
   <meta name="twitter:description" content="Namis 妍之馨會員專屬選品專櫃" />
-  <meta name="twitter:image" content="logo.jpg" />
+  <meta name="twitter:image" content="https://alwayslucky2hand-ops.github.io/Namis/logo.jpg" />
 
   
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Namis 妍之馨" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg" />
-  <link rel="apple-touch-icon-precomposed" href="logo.jpg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://alwayslucky2hand-ops.github.io/Namis/logo.jpg" />
+  <link rel="apple-touch-icon-precomposed" href="https://alwayslucky2hand-ops.github.io/Namis/logo.jpg" />
 
   
-  <link id="dynamicFaviconLink" rel="icon" type="image/svg&#43;xml" href="data:image/svg&#43;xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='serif' font-size='36' font-weight='bold' fill='%23262626'%3EN%3C/text%3E%3C/svg%3E" />
+  <link id="dynamicFaviconLink" rel="icon" type="image/jpeg" href="https://alwayslucky2hand-ops.github.io/Namis/logo.jpg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -841,18 +845,26 @@
         </div>
 
         
-        <div id="onlinePayChannelBox" class="p-3.5 bg-white border border-[#BFDBFE] space-y-2.5 rounded-sm shadow-sm">
+        <div id="onlinePayChannelBox" class="p-4 bg-white border border-[#BFDBFE] space-y-3 rounded-sm shadow-sm">
           <div class="text-xs font-medium text-[#262626]">付款</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="payChannelCardBtn" class="py-2.5 text-xs tracking-wider font-medium border border-[#262626] bg-[#353535] text-white transition-colors">
-              線上刷卡
+          <div class="space-y-2">
+            <button type="button" id="payChannelCardBtn" class="w-full p-3 text-left border border-[#262626] bg-[#353535] text-white transition-colors flex items-center justify-between">
+              <div class="space-y-0.5">
+                <div class="text-xs font-medium tracking-wider">線上刷卡（信用卡／Apple Pay／Google Pay）</div>
+                <div class="text-[11px] opacity-80">跳轉統一金流刷卡頁面即時完成授權</div>
+              </div>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
             </button>
-            <button type="button" id="payChannelAtmBtn" class="py-2.5 text-xs tracking-wider font-medium border border-[#D1D5DB] bg-white text-[#262626] hover:border-[#262626] transition-colors">
-              ATM轉帳
+            <button type="button" id="payChannelAtmBtn" class="w-full p-3 text-left border border-[#D1D5DB] bg-white text-[#262626] hover:border-[#262626] transition-colors flex items-center justify-between">
+              <div class="space-y-0.5">
+                <div class="text-xs font-medium tracking-wider">ATM轉帳（統一金流虛擬帳號）</div>
+                <div class="text-[11px] text-[#6B7280]">跳轉統一金流 ATM 頁面選擇銀行並取得專屬轉帳帳號</div>
+              </div>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/></svg>
             </button>
           </div>
-          <div class="text-[11px] text-[#4B5563] leading-relaxed" id="checkoutPaymentHintText">
-            點擊下方「前往付款」將跳轉至安全金流頁進行付款
+          <div class="text-[11px] text-[#1D4ED8] leading-relaxed" id="checkoutPaymentHintText">
+            統一金流刷卡頁與 ATM 取號頁為不同頁面，請先於上方點選付款方式再按前往付款。
           </div>
         </div>
       </form>
@@ -3621,7 +3633,21 @@
         
         let bottomActionsHtml = '';
         if (!isCancelled && !isReturned && currentStage === 1) {
-          bottomActionsHtml = '<button type="button" data-cancel-order="' + order.orderNo + '" class="px-3 py-1.5 text-xs btn-minimal-outline hover:border-[#B91C1C] hover:text-[#B91C1C]">取消訂單</button>';
+          const isUnpaidOnline = (order.orderStatus === '下訂' && order.payMethod !== '門市現場付款');
+          const repayIconsHtml = isUnpaidOnline
+            ? '<button type="button" data-repay-order="' + order.orderNo + '" data-repay-type="CARD" title="前往線上刷卡" aria-label="前往線上刷卡" class="w-11 h-11 btn-minimal-outline flex items-center justify-center">' +
+                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>' +
+              '</button>' +
+              '<button type="button" data-repay-order="' + order.orderNo + '" data-repay-type="ATM" title="前往ATM轉帳取號" aria-label="前往ATM轉帳取號" class="w-11 h-11 btn-minimal-outline flex items-center justify-center">' +
+                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/></svg>' +
+              '</button>'
+            : '';
+          bottomActionsHtml = '<div class="flex items-center space-x-2">' +
+            repayIconsHtml +
+            '<button type="button" data-cancel-order="' + order.orderNo + '" title="取消訂單" aria-label="取消訂單" class="w-11 h-11 btn-minimal-outline hover:border-[#B91C1C] hover:text-[#B91C1C] flex items-center justify-center">' +
+              '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+            '</button>' +
+          '</div>';
         }
 
         card.innerHTML = '<div class="p-5 bg-[#FAFAFA] hairline-b flex flex-wrap items-center justify-between gap-4">' +
@@ -3668,12 +3694,52 @@
         });
 
         
+        card.querySelectorAll('[data-repay-order]').forEach(function(repayBtn) {
+          repayBtn.addEventListener('click', async function() {
+            const targetOrderNo = repayBtn.getAttribute('data-repay-order');
+            const targetPayType = repayBtn.getAttribute('data-repay-type');
+            try {
+              const res = await runWithButtonProgress(repayBtn, null, '建立付款', function() {
+                return callBackend('createOrderPaymentLink', {
+                  orderNo: targetOrderNo,
+                  memberId: state.currentMember.memberId,
+                  onlinePayType: targetPayType
+                });
+              });
+              if (res.status !== 'success') {
+                showToast(res.message || '無法建立付款連結', 'error');
+                return;
+              }
+              if (Array.isArray(res.data.orders)) {
+                state.orders = res.data.orders;
+                renderOrdersView();
+              }
+              if (res.data.url) {
+                if (!isGasNativeEnv()) {
+                  window.location.href = res.data.url;
+                } else {
+                  const tempLink = document.createElement('a');
+                  tempLink.href = res.data.url;
+                  tempLink.target = '_blank';
+                  tempLink.rel = 'noopener noreferrer';
+                  document.body.appendChild(tempLink);
+                  tempLink.click();
+                  document.body.removeChild(tempLink);
+                }
+              } else if (res.data.virtualAccount) {
+                showToast('ATM 轉帳帳號：' + (res.data.bankId ? '(' + res.data.bankId + ') ' : '') + res.data.virtualAccount + '（期限：' + (res.data.expireDate || '-') + '）', 'success');
+              }
+            } catch (err) {
+              showToast('建立付款連結異常：' + err.message, 'error');
+            }
+          });
+        });
+
+        
         const cancelBtn = card.querySelector('[data-cancel-order="' + order.orderNo + '"]');
         if (cancelBtn) {
           cancelBtn.addEventListener('click', function() {
-            if (confirm('確定要取消訂單 ' + order.orderNo + ' 嗎？商品將自動退回您的購物車。')) {
-              cancelOrderBackToCart(order.orderNo, cancelBtn);
-            }
+            cancelOrderBackToCart(order.orderNo, cancelBtn);
           });
         }
 
@@ -4079,117 +4145,139 @@
 
       
       (function initTransparentBrandLogo() {
-        const logoUrl = 'https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&sz=w600';
-        const canvas = document.getElementById('brandLogoCanvas');
-        const fallbackImg = document.getElementById('brandLogoFallbackImg');
-        if (!canvas || !fallbackImg) return;
+        try {
+          const primaryLogoUrl = !isGasNativeEnv()
+            ? 'logo.jpg'
+            : 'https://alwayslucky2hand-ops.github.io/Namis/logo.jpg';
+          const backupDriveUrl = 'https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&sz=w600';
+          const canvas = document.getElementById('brandLogoCanvas');
+          const fallbackImg = document.getElementById('brandLogoFallbackImg');
+          if (!canvas || !fallbackImg) return;
 
-        const probeImg = new Image();
-        probeImg.crossOrigin = 'anonymous';
-        probeImg.onload = function() {
-          try {
-            const w = probeImg.naturalWidth;
-            const h = probeImg.naturalHeight;
-            if (!w || !h) return;
+          fallbackImg.src = primaryLogoUrl;
+          fallbackImg.onerror = function() {
+            this.onerror = null;
+            this.src = backupDriveUrl;
+          };
 
-            const offCanvas = document.createElement('canvas');
-            offCanvas.width = w;
-            offCanvas.height = h;
-            const offCtx = offCanvas.getContext('2d');
-            offCtx.drawImage(probeImg, 0, 0);
-
-            const imgData = offCtx.getImageData(0, 0, w, h);
-            const data = imgData.data;
-
-            
-            const bgR = data[0];
-            const bgG = data[1];
-            const bgB = data[2];
-
-            let minX = w;
-            let minY = h;
-            let maxX = 0;
-            let maxY = 0;
-            let hasForeground = false;
-
-            for (let y = 0; y < h; y++) {
-              for (let x = 0; x < w; x++) {
-                const idx = (y * w + x) * 4;
-                const r = data[idx];
-                const g = data[idx + 1];
-                const b = data[idx + 2];
-
-                const dist = Math.sqrt(
-                  Math.pow(r - bgR, 2) +
-                  Math.pow(g - bgG, 2) +
-                  Math.pow(b - bgB, 2)
-                );
-                const isNearWhite = r > 238 && g > 238 && b > 238;
-
-                if (dist < 28 || isNearWhite) {
-                  data[idx + 3] = 0;
-                } else if (dist < 52) {
-                  const alphaRatio = (dist - 28) / 24;
-                  data[idx + 3] = Math.round(data[idx + 3] * alphaRatio);
-                }
-
-                if (data[idx + 3] > 24) {
-                  hasForeground = true;
-                  if (x < minX) minX = x;
-                  if (x > maxX) maxX = x;
-                  if (y < minY) minY = y;
-                  if (y > maxY) maxY = y;
-                }
-              }
+          const probeImg = new Image();
+          probeImg.crossOrigin = 'anonymous';
+          probeImg.onerror = function() {
+            if (probeImg.src !== backupDriveUrl) {
+              probeImg.src = backupDriveUrl;
             }
+          };
+          probeImg.onload = function() {
+            try {
+              const w = probeImg.naturalWidth;
+              const h = probeImg.naturalHeight;
+              if (!w || !h) return;
 
-            offCtx.putImageData(imgData, 0, 0);
+              const offCanvas = document.createElement('canvas');
+              offCanvas.width = w;
+              offCanvas.height = h;
+              const offCtx = offCanvas.getContext('2d');
+              offCtx.drawImage(probeImg, 0, 0);
 
-            
-            if (hasForeground && maxX > minX && maxY > minY) {
-              const pad = 4;
-              const cropX = Math.max(0, minX - pad);
-              const cropY = Math.max(0, minY - pad);
-              const cropW = Math.min(w - cropX, (maxX - minX + 1) + pad * 2);
-              const cropH = Math.min(h - cropY, (maxY - minY + 1) + pad * 2);
-
-              canvas.width = cropW;
-              canvas.height = cropH;
-              const ctx = canvas.getContext('2d');
-              ctx.clearRect(0, 0, cropW, cropH);
-              ctx.drawImage(offCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-
-              canvas.classList.remove('hidden');
-              fallbackImg.classList.add('hidden');
+              const imgData = offCtx.getImageData(0, 0, w, h);
+              const data = imgData.data;
 
               
-              try {
-                const favSize = 64;
-                const favCanvas = document.createElement('canvas');
-                favCanvas.width = favSize;
-                favCanvas.height = favSize;
-                const favCtx = favCanvas.getContext('2d');
-                const scale = Math.min((favSize - 6) / cropW, (favSize - 6) / cropH);
-                const drawW = cropW * scale;
-                const drawH = cropH * scale;
-                favCtx.drawImage(
-                  canvas,
-                  (favSize - drawW) / 2,
-                  (favSize - drawH) / 2,
-                  drawW,
-                  drawH
-                );
-                const favLink = document.getElementById('dynamicFaviconLink');
-                if (favLink) {
-                  favLink.href = favCanvas.toDataURL('image/png');
+              const bgR = data[0];
+              const bgG = data[1];
+              const bgB = data[2];
+
+              let minX = w;
+              let minY = h;
+              let maxX = 0;
+              let maxY = 0;
+              let hasForeground = false;
+
+              for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                  const idx = (y * w + x) * 4;
+                  const r = data[idx];
+                  const g = data[idx + 1];
+                  const b = data[idx + 2];
+
+                  const dist = Math.sqrt(
+                    Math.pow(r - bgR, 2) +
+                    Math.pow(g - bgG, 2) +
+                    Math.pow(b - bgB, 2)
+                  );
+                  const isNearWhite = r > 238 && g > 238 && b > 238;
+
+                  if (dist < 28 || isNearWhite) {
+                    data[idx + 3] = 0;
+                  } else if (dist < 52) {
+                    const alphaRatio = (dist - 28) / 24;
+                    data[idx + 3] = Math.round(data[idx + 3] * alphaRatio);
+                  }
+
+                  if (data[idx + 3] > 24) {
+                    hasForeground = true;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                  }
                 }
-              } catch (favErr) {}
+              }
+
+              offCtx.putImageData(imgData, 0, 0);
+
+              
+              if (hasForeground && maxX > minX && maxY > minY) {
+                const pad = 4;
+                const cropX = Math.max(0, minX - pad);
+                const cropY = Math.max(0, minY - pad);
+                const cropW = Math.min(w - cropX, (maxX - minX + 1) + pad * 2);
+                const cropH = Math.min(h - cropY, (maxY - minY + 1) + pad * 2);
+
+                canvas.width = cropW;
+                canvas.height = cropH;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, cropW, cropH);
+                ctx.drawImage(offCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+                canvas.classList.remove('hidden');
+                fallbackImg.classList.add('hidden');
+
+                
+                try {
+                  const favSize = 128;
+                  const favCanvas = document.createElement('canvas');
+                  favCanvas.width = favSize;
+                  favCanvas.height = favSize;
+                  const favCtx = favCanvas.getContext('2d');
+                  const scale = Math.min((favSize - 8) / cropW, (favSize - 8) / cropH);
+                  const drawW = cropW * scale;
+                  const drawH = cropH * scale;
+                  favCtx.drawImage(
+                    canvas,
+                    (favSize - drawW) / 2,
+                    (favSize - drawH) / 2,
+                    drawW,
+                    drawH
+                  );
+                  const pngDataUrl = favCanvas.toDataURL('image/png');
+                  document.querySelectorAll('link[rel*="icon"]').forEach(function(el) {
+                    el.remove();
+                  });
+                  const newFav = document.createElement('link');
+                  newFav.id = 'dynamicFaviconLink';
+                  newFav.rel = 'icon';
+                  newFav.type = 'image/png';
+                  newFav.href = pngDataUrl;
+                  document.head.appendChild(newFav);
+                } catch (favErr) {}
+              }
+            } catch (corsErr) {
+              
             }
-          } catch (corsErr) {
-            
-          }
-        };
-        probeImg.src = logoUrl;
+          };
+          probeImg.src = primaryLogoUrl;
+        } catch (initLogoErr) {}
       })();
 
       document.getElementById('brandHomeBtn').addEventListener('click', function() {
@@ -4623,16 +4711,27 @@
       const payAtmBtn = document.getElementById('payChannelAtmBtn');
 
       if (payCardBtn && payAtmBtn) {
+        const activeCardCls = 'w-full p-3 text-left border border-[#262626] bg-[#353535] text-white transition-colors flex items-center justify-between';
+        const idleCardCls = 'w-full p-3 text-left border border-[#D1D5DB] bg-white text-[#262626] hover:border-[#262626] transition-colors flex items-center justify-between';
+
         payCardBtn.addEventListener('click', function() {
           state.selectedOnlinePayType = 'CARD';
-          payCardBtn.className = 'py-2.5 text-xs tracking-wider font-medium border border-[#262626] bg-[#353535] text-white transition-colors';
-          payAtmBtn.className = 'py-2.5 text-xs tracking-wider font-medium border border-[#D1D5DB] bg-white text-[#262626] hover:border-[#262626] transition-colors';
+          payCardBtn.className = activeCardCls;
+          payAtmBtn.className = idleCardCls;
+          const sub1 = payCardBtn.querySelectorAll('div')[2];
+          const sub2 = payAtmBtn.querySelectorAll('div')[2];
+          if (sub1) sub1.className = 'text-[11px] opacity-80';
+          if (sub2) sub2.className = 'text-[11px] text-[#6B7280]';
           updateCheckoutBtnState();
         });
         payAtmBtn.addEventListener('click', function() {
           state.selectedOnlinePayType = 'ATM';
-          payAtmBtn.className = 'py-2.5 text-xs tracking-wider font-medium border border-[#262626] bg-[#353535] text-white transition-colors';
-          payCardBtn.className = 'py-2.5 text-xs tracking-wider font-medium border border-[#D1D5DB] bg-white text-[#262626] hover:border-[#262626] transition-colors';
+          payAtmBtn.className = activeCardCls;
+          payCardBtn.className = idleCardCls;
+          const sub1 = payAtmBtn.querySelectorAll('div')[2];
+          const sub2 = payCardBtn.querySelectorAll('div')[2];
+          if (sub1) sub1.className = 'text-[11px] opacity-80';
+          if (sub2) sub2.className = 'text-[11px] text-[#6B7280]';
           updateCheckoutBtnState();
         });
       }
@@ -4939,20 +5038,25 @@
             updateMemberBadges();
             renderAllViews();
 
-            if (resData.url) {
+            if (resData.url || resData.virtualAccount) {
               setInlineNotice('checkoutStatusNotice', '');
               document.getElementById('cartDrawerBackdrop').classList.add('hidden');
 
-              if (!isGasNativeEnv()) {
-                window.location.href = resData.url;
-              } else {
-                const tempLink = document.createElement('a');
-                tempLink.href = resData.url;
-                tempLink.target = '_blank';
-                tempLink.rel = 'noopener noreferrer';
-                document.body.appendChild(tempLink);
-                tempLink.click();
-                document.body.removeChild(tempLink);
+              if (resData.url) {
+                if (!isGasNativeEnv()) {
+                  window.location.href = resData.url;
+                } else {
+                  const tempLink = document.createElement('a');
+                  tempLink.href = resData.url;
+                  tempLink.target = '_blank';
+                  tempLink.rel = 'noopener noreferrer';
+                  document.body.appendChild(tempLink);
+                  tempLink.click();
+                  document.body.removeChild(tempLink);
+                }
+              } else if (resData.virtualAccount) {
+                switchMainView('orders');
+                showToast('ATM 虛擬帳號：' + (resData.bankId ? '(' + resData.bankId + ') ' : '') + resData.virtualAccount + '（繳費期限：' + (resData.expireDate || '-') + '）', 'success');
               }
             } else {
               document.getElementById('cartDrawerBackdrop').classList.add('hidden');
