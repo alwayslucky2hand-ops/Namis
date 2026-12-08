@@ -4,6 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Namis 妍之馨｜會員商城</title>
+  <meta name="description" content="Namis 妍之馨會員專屬選品專櫃" />
+
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Namis 妍之馨" />
+  <meta property="og:title" content="Namis 妍之馨｜會員商城" />
+  <meta property="og:description" content="Namis 妍之馨會員專屬選品專櫃" />
+  <meta property="og:image" content="https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&amp;sz=w1200" />
+  <meta property="og:image:secure_url" content="https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&amp;sz=w1200" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Namis 妍之馨｜會員商城" />
+  <meta name="twitter:description" content="Namis 妍之馨會員專屬選品專櫃" />
+  <meta name="twitter:image" content="https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&amp;sz=w1200" />
+
+  
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Namis 妍之馨" />
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&amp;sz=w512" />
+  <link rel="apple-touch-icon-precomposed" href="https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&amp;sz=w512" />
+
+  
+  <link id="dynamicFaviconLink" rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&amp;sz=w256" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,16 +49,13 @@
      
     html:not(.has-logged-in) #storefrontView,
     html:not(.has-logged-in) #ordersView,
-    html:not(.has-logged-in) #headerMemberArea,
-    html:not(.has-logged-in) #brandLogoImgWrap {
+    html:not(.has-logged-in) #headerMemberArea {
       display: none !important;
     }
-    html.has-logged-in #authGateView,
-    html.has-logged-in #brandLogoText {
+    html.has-logged-in #authGateView {
       display: none !important;
     }
-    html.has-logged-in #headerMemberArea,
-    html.has-logged-in #brandLogoImgWrap {
+    html.has-logged-in #headerMemberArea {
       display: flex !important;
     }
 
@@ -175,11 +194,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
       
       <button id="brandHomeBtn" type="button" class="text-left focus:outline-none flex items-center py-1 group" title="返回專櫃首頁" aria-label="返回專櫃首頁">
-        <div id="brandLogoText" class="flex items-baseline space-x-2.5">
-          <span class="font-editorial text-2xl sm:text-[26px] font-medium tracking-[0.14em] text-[#262626]">Namis</span>
-          <span class="text-xs tracking-[0.22em] text-[#4B5563] font-normal">妍之馨</span>
-        </div>
-        <div id="brandLogoImgWrap" class="hidden items-center space-x-2.5 h-10 sm:h-11 max-w-[240px] sm:max-w-[300px] overflow-hidden">
+        <div id="brandLogoImgWrap" class="flex items-center space-x-2.5 h-10 sm:h-11 max-w-[240px] sm:max-w-[300px] overflow-hidden">
           <canvas id="brandLogoCanvas" class="hidden h-full w-auto shrink-0 object-contain transition-opacity duration-200 group-hover:opacity-80"></canvas>
           <img id="brandLogoFallbackImg" src="https://drive.google.com/thumbnail?id=1mJa8_HJpCl3BMy61RFizEzDJE_zQ0UMt&amp;sz=w600" alt="Namis 妍之馨" class="h-full w-auto shrink-0 object-contain mix-blend-multiply transition-opacity duration-200 group-hover:opacity-80" />
           <span class="text-xs tracking-[0.22em] text-[#4B5563] font-normal whitespace-nowrap">妍之馨</span>
@@ -764,14 +779,18 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-3">
             <div>
-              <label class="block text-xs text-[#4B5563] mb-1">收件人姓名 *</label>
+              <label class="block text-xs text-[#4B5563] mb-1">姓名 *</label>
               <input type="text" id="shipRecipientName" required placeholder="請輸入收貨人真實姓名" class="input-minimal" />
             </div>
             <div>
-              <label class="block text-xs text-[#4B5563] mb-1">收件人電話 *</label>
-              <input type="tel" id="shipRecipientPhone" required placeholder="例如：(&#43;886)912345678" class="input-minimal" />
+              <label class="block text-xs text-[#4B5563] mb-1">電話 *</label>
+              <input type="tel" id="shipRecipientPhone" required placeholder="請輸入聯絡行動電話號碼" class="input-minimal" />
+            </div>
+            <div>
+              <label class="block text-xs text-[#4B5563] mb-1">信箱 *</label>
+              <input type="email" id="shipRecipientEmail" required placeholder="請填寫可接收付款與訂單通知之電子信箱" class="input-minimal" />
             </div>
           </div>
 
@@ -822,9 +841,19 @@
         </div>
 
         
-        <div class="p-3.5 bg-white border border-[#BFDBFE] text-xs leading-relaxed text-[#262626] flex items-center space-x-2.5 rounded-sm shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-[#1D4ED8] shrink-0"></span>
-          <span id="checkoutPaymentHintText">點擊下方「前往付款」將跳轉至安全金流頁進行付款</span>
+        <div id="onlinePayChannelBox" class="p-3.5 bg-white border border-[#BFDBFE] space-y-2.5 rounded-sm shadow-sm">
+          <div class="text-xs font-medium text-[#262626]">付款</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="payChannelCardBtn" class="py-2.5 text-xs tracking-wider font-medium border border-[#262626] bg-[#353535] text-white transition-colors">
+              線上刷卡
+            </button>
+            <button type="button" id="payChannelAtmBtn" class="py-2.5 text-xs tracking-wider font-medium border border-[#D1D5DB] bg-white text-[#262626] hover:border-[#262626] transition-colors">
+              ATM轉帳
+            </button>
+          </div>
+          <div class="text-[11px] text-[#4B5563] leading-relaxed" id="checkoutPaymentHintText">
+            點擊下方「前往付款」將跳轉至安全金流頁進行付款
+          </div>
         </div>
       </form>
 
@@ -2951,8 +2980,8 @@
             orderNo: key,
             completeTime: row.completeTime || row.shopTime,
             payTime: row.payTime || '',
-            payMethod: row.payMethod || 'ATM轉帳',
-            orderStatus: row.orderStatus || '已收款',
+            payMethod: row.payMethod || '線上支付',
+            orderStatus: row.orderStatus || '下訂',
             recipientName: row.recipientName || state.currentMember.name,
             recipientPhone: row.recipientPhone || state.currentMember.phone,
             recipientAddress: row.recipientAddress || '',
@@ -3396,6 +3425,10 @@
       const latestRec = getLatestRecipientProfile();
       document.getElementById('shipRecipientName').value = latestRec.recipientName || '';
       document.getElementById('shipRecipientPhone').value = latestRec.recipientPhone || '';
+      const emailEl = document.getElementById('shipRecipientEmail');
+      if (emailEl && !emailEl.value) {
+        emailEl.value = state.currentMember.email || '';
+      }
       document.getElementById('shipRecipientAddress').value = latestRec.recipientAddress || '';
       if (latestRec.deliveryTimeSlot) {
         document.getElementById('shipDeliveryTime').value = latestRec.deliveryTimeSlot;
@@ -4128,6 +4161,29 @@
 
               canvas.classList.remove('hidden');
               fallbackImg.classList.add('hidden');
+
+              
+              try {
+                const favSize = 64;
+                const favCanvas = document.createElement('canvas');
+                favCanvas.width = favSize;
+                favCanvas.height = favSize;
+                const favCtx = favCanvas.getContext('2d');
+                const scale = Math.min((favSize - 6) / cropW, (favSize - 6) / cropH);
+                const drawW = cropW * scale;
+                const drawH = cropH * scale;
+                favCtx.drawImage(
+                  canvas,
+                  (favSize - drawW) / 2,
+                  (favSize - drawH) / 2,
+                  drawW,
+                  drawH
+                );
+                const favLink = document.getElementById('dynamicFaviconLink');
+                if (favLink) {
+                  favLink.href = favCanvas.toDataURL('image/png');
+                }
+              } catch (favErr) {}
             }
           } catch (corsErr) {
             
@@ -4559,19 +4615,46 @@
       const paymentHintText = document.getElementById('checkoutPaymentHintText');
 
       state.currentDeliveryMode = 'home'; 
+      state.selectedOnlinePayType = 'CARD'; 
       let addrSearchTimer = null;
+
+      const payChannelBox = document.getElementById('onlinePayChannelBox');
+      const payCardBtn = document.getElementById('payChannelCardBtn');
+      const payAtmBtn = document.getElementById('payChannelAtmBtn');
+
+      if (payCardBtn && payAtmBtn) {
+        payCardBtn.addEventListener('click', function() {
+          state.selectedOnlinePayType = 'CARD';
+          payCardBtn.className = 'py-2.5 text-xs tracking-wider font-medium border border-[#262626] bg-[#353535] text-white transition-colors';
+          payAtmBtn.className = 'py-2.5 text-xs tracking-wider font-medium border border-[#D1D5DB] bg-white text-[#262626] hover:border-[#262626] transition-colors';
+          updateCheckoutBtnState();
+        });
+        payAtmBtn.addEventListener('click', function() {
+          state.selectedOnlinePayType = 'ATM';
+          payAtmBtn.className = 'py-2.5 text-xs tracking-wider font-medium border border-[#262626] bg-[#353535] text-white transition-colors';
+          payCardBtn.className = 'py-2.5 text-xs tracking-wider font-medium border border-[#D1D5DB] bg-white text-[#262626] hover:border-[#262626] transition-colors';
+          updateCheckoutBtnState();
+        });
+      }
 
       function updateCheckoutBtnState() {
         const isStore = state.currentDeliveryMode === 'store';
         const isPayOnSite = isStore && payOnSiteCb && payOnSiteCb.checked;
 
+        if (payChannelBox) {
+          if (isPayOnSite) {
+            payChannelBox.classList.add('hidden');
+          } else {
+            payChannelBox.classList.remove('hidden');
+          }
+        }
         if (submitOrderBtn) {
           submitOrderBtn.textContent = isPayOnSite ? '下訂' : '前往付款';
         }
         if (paymentHintText) {
-          paymentHintText.textContent = isPayOnSite
-            ? '您已勾選「現場付款」，點擊下方「下訂」將直接成立訂單，親臨門市取貨時再行付款。'
-            : '點擊下方「前往付款」將跳轉至安全金流頁進行付款';
+          paymentHintText.textContent = state.selectedOnlinePayType === 'ATM'
+            ? '點擊下方「前往付款」將跳轉至統一金流 ATM 虛擬帳號取號頁面'
+            : '點擊下方「前往付款」將跳轉至統一金流線上刷卡頁面';
         }
       }
 
@@ -4781,12 +4864,13 @@
       document.getElementById('submitCompleteOrderBtn').addEventListener('click', async () => {
         const recipientName = document.getElementById('shipRecipientName').value.trim();
         const recipientPhone = document.getElementById('shipRecipientPhone').value.trim();
+        const recipientEmail = document.getElementById('shipRecipientEmail').value.trim();
         const recipientAddress = document.getElementById('shipRecipientAddress').value.trim();
         const deliveryTimeSlot = document.getElementById('shipDeliveryTime').value;
         const note = document.getElementById('shipOrderNote').value.trim();
 
-        if (!recipientName || !recipientPhone || !recipientAddress) {
-          setInlineNotice('checkoutStatusNotice', '請完整填寫收件人姓名、電話與地址', 'red');
+        if (!recipientName || !recipientPhone || !recipientEmail || !recipientAddress) {
+          setInlineNotice('checkoutStatusNotice', '請完整填寫姓名、電話、信箱與配送地址', 'red');
           return;
         }
 
@@ -4832,11 +4916,13 @@
               memberId: state.currentMember.memberId,
               recipientName,
               recipientPhone,
+              recipientEmail,
               recipientAddress,
               deliveryTimeSlot,
               note: [note, isStorePickup ? '【到店取貨】' : ''].filter(Boolean).join('｜'),
               atmLast5: '',
               payMethod: isPayOnSite ? '門市現場付款' : '',
+              onlinePayType: state.selectedOnlinePayType || 'CARD',
               isPayOnSite: isPayOnSite,
               isStorePickup: isStorePickup,
               totalAmount: totalAmount
