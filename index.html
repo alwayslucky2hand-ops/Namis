@@ -206,7 +206,40 @@
       </button>
 
       
-      <div id="headerMemberArea" class="hidden items-center space-x-2.5">
+      <div id="headerMemberArea" class="hidden items-center space-x-2 sm:space-x-2.5">
+        
+        <div id="companyAccountSwitcherWrap" class="hidden relative">
+          <button type="button" id="companyAccountDropdownBtn" title="切換公司經銷編號" aria-label="切換公司經銷編號" class="h-10 px-2.5 sm:px-3 border border-[#262626] bg-white text-[#262626] hover:bg-[#353535] hover:text-white transition-colors flex items-center space-x-1.5 max-w-[148px] sm:max-w-[230px]">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 21h18"/>
+              <path d="M5 21V7l8-4v18"/>
+              <path d="M19 21V11l-6-4"/>
+              <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+            </svg>
+            <span id="companyAccountActiveLabel" class="text-[11px] sm:text-xs font-mono font-medium truncate">-</span>
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          
+          <div id="companyAccountDropdownMenu" class="hidden absolute right-0 top-full mt-2 w-[310px] sm:w-[340px] max-w-[calc(100vw-2rem)] bg-white border border-[#1E3A8A] rounded-xl shadow-[0_10px_28px_rgba(0,0,0,0.12)] z-50 overflow-hidden">
+            <div class="p-4 bg-white border-b border-[#E5E7EB]">
+              <div class="flex items-center space-x-2 text-[#111827]">
+                <svg class="w-4 h-4 text-[#1E3A8A] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M3 21h18"/>
+                  <path d="M5 21V7l8-4v18"/>
+                  <path d="M19 21V11l-6-4"/>
+                  <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+                </svg>
+                <span id="companyDropdownTitle" class="text-sm font-semibold tracking-wide truncate">-</span>
+              </div>
+              <div id="companyDropdownSubtitle" class="text-xs text-[#4B5563] mt-1 font-mono">-</div>
+            </div>
+            <div id="companyDropdownList" class="p-3 space-y-2.5 max-h-[60vh] overflow-y-auto custom-scrollbar bg-[#FAFAFA]"></div>
+          </div>
+        </div>
+
         
         <button type="button" id="navTabStore" title="專櫃商城" aria-label="專櫃商城" class="w-10 h-10 border border-[#262626] flex items-center justify-center bg-white text-[#262626] hover:bg-[#353535] hover:text-white transition-colors">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
@@ -1001,6 +1034,94 @@
   </div>
 
   
+  
+  
+  <div id="bankTransferModal" class="fixed inset-0 z-50 hidden bg-black/45 flex items-center justify-center p-4">
+    <div class="bg-white hairline-border-dark w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
+      
+      <div class="px-6 py-4 hairline-b bg-[#FAFAFA] flex items-center justify-between shrink-0">
+        <div>
+          <h4 class="text-sm font-medium tracking-[0.14em] text-[#111111]">匯款</h4>
+          <p class="text-xs text-[#666666] mt-0.5">請依下方經銷商指定帳戶完成轉帳並填寫帳號末五碼</p>
+        </div>
+        <button type="button" id="closeBankTransferModalBtn" title="關閉視窗" aria-label="關閉視窗" class="w-11 h-11 hairline-border bg-white flex items-center justify-center text-[#555555] hover:text-[#111111] hover:border-[#111111] transition-colors shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4">
+        
+        <div class="p-4 hairline-border bg-[#FAFAFA] space-y-3">
+          <div>
+            <div class="text-[11px] text-[#666666]">戶名</div>
+            <div id="bankRemitOwnerName" class="text-sm font-medium text-[#111111] mt-0.5 break-words">-</div>
+          </div>
+
+          <div class="pt-2.5 hairline-t">
+            <div class="text-[11px] text-[#666666]">代碼</div>
+            <div id="bankRemitCodeText" class="text-base font-mono font-semibold text-[#1E3A8A] mt-0.5">-</div>
+          </div>
+
+          <div class="pt-2.5 hairline-t flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] text-[#666666]">帳號</div>
+              <div id="bankRemitAccountText" class="text-base font-mono font-semibold text-[#111111] mt-0.5 break-all">-</div>
+            </div>
+            <button type="button" id="copyBankAccountBtn" title="複製匯款帳號" aria-label="複製匯款帳號" class="w-11 h-11 hairline-border bg-white flex items-center justify-center text-[#262626] hover:bg-[#353535] hover:text-white transition-colors shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="pt-2.5 hairline-t">
+            <div class="text-[11px] text-[#666666]">金額</div>
+            <div id="bankRemitAmountText" class="text-lg font-mono font-semibold text-[#1D4ED8] mt-0.5">NT$ 0</div>
+          </div>
+        </div>
+
+        
+        <div id="bankRemitImageWrap" class="space-y-1.5">
+          <div class="text-[11px] text-[#666666]">存摺</div>
+          <div class="w-full bg-[#FAFAFA] hairline-border overflow-hidden flex items-center justify-center min-h-[160px] max-h-[260px]">
+            <img id="bankRemitAccountImg" src="" alt="經銷商匯款帳戶圖片" class="w-full h-auto max-h-[256px] object-contain" />
+          </div>
+        </div>
+
+        
+        <div class="p-3.5 border border-[#FCA5A5] bg-[#FEF2F2] text-xs msg-red leading-relaxed flex items-start space-x-2">
+          <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>送出後訂單將轉為「下訂」狀態；若於 7 日內未完成轉帳與審核確認，該筆商品將自動退回購物車。</span>
+        </div>
+
+        
+        <form id="bankTransferConfirmForm" class="space-y-3 pt-1">
+          <div>
+            <label for="bankTransferLast5Input" class="block text-xs font-medium text-[#111111] mb-1.5">後五碼</label>
+            <input type="text" id="bankTransferLast5Input" inputmode="numeric" maxlength="5" pattern="\d{5}" required placeholder="請輸入匯款帳號末五碼半形阿拉伯數字" class="input-minimal font-mono tracking-[0.2em] text-base" />
+          </div>
+
+          <div id="bankTransferModalStatus" class="text-xs text-center hidden"></div>
+
+          <button type="submit" id="submitBankTransferBtn" title="確認送出匯款後五碼" aria-label="確認送出匯款後五碼" class="w-full min-h-[48px] btn-minimal-dark flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none max-w-sm"></div>
 
   
@@ -1037,11 +1158,42 @@
     }
 
     
+    function isDistributorDateValid(expireVal) {
+      if (!expireVal) return true;
+      const raw = String(expireVal).trim();
+      if (!raw || raw === '永久有效') return true;
+      const mm = raw.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[T\s-](\d{1,2}):(\d{1,2}):(\d{1,2}))?/);
+      let d;
+      if (mm) {
+        d = new Date(
+          Number(mm[1]),
+          Number(mm[2]) - 1,
+          Number(mm[3]),
+          Number(mm[4] !== undefined ? mm[4] : 23),
+          Number(mm[5] !== undefined ? mm[5] : 59),
+          Number(mm[6] !== undefined ? mm[6] : 59)
+        );
+      } else {
+        d = new Date(raw);
+      }
+      if (isNaN(d.getTime())) return false;
+      return d.getTime() >= Date.now();
+    }
+
+    
     function isDistributorMember(member) {
       if (!member) return false;
-      const id = (typeof member === 'object' ? String(member.memberId || '') : String(member || '')).trim();
-      const type = (typeof member === 'object' ? String(member.memberType || '') : '').trim();
-      return /^[A-Za-z]{2}-\d{2}-\d{4}-\d{3}$/i.test(id) || type.includes('經銷');
+      const target = (typeof member === 'object')
+        ? member
+        : (Array.isArray(state.members) ? state.members.find(function(x) { return x.memberId === String(member || '').trim(); }) : null);
+      if (!target) return false;
+      const id = String(target.memberId || '').trim();
+      const type = String(target.memberType || '').trim();
+      const isDisIdentity = /^[A-Za-z]{2}-\d{2}-\d{4}-\d{3}$/i.test(id) || /^TW-NAMIS/i.test(id) || type.includes('經銷');
+      if (!isDisIdentity) return false;
+      const status = String(target.disStatus || '').trim();
+      if (status !== '有效') return false;
+      return isDistributorDateValid(target.disExpireDate);
     }
 
     
@@ -1482,6 +1634,8 @@
     
     const state = {
       currentMember: null,
+      companyAccounts: [],
+      referrerPayment: null,
       activeNav: 'storefront',
       selectedCategory: 'ALL',
       searchKeyword: '',
@@ -1489,6 +1643,8 @@
       priceTable: [],
       exchangeRates: { TWD: 1, CNY: 0.225, SGD: 0.0415, MYR: 0.138, USD: 0.031 },
       members: [],
+      allOrders: [],
+      allReturns: [],
       orders: [],
       returns: [],
       activeShelfGroup: null,
@@ -1496,6 +1652,223 @@
       modalQuantity: 1,
       currentDeliveryMode: 'home' 
     };
+
+    
+    function formatBankCodeDisplay(rawCode) {
+      const text = String(rawCode === null || rawCode === undefined ? '' : rawCode).trim();
+      if (!text) return '';
+      if (/^\d+$/.test(text)) {
+        const padded = text.length < 3 ? text.padStart(3, '0') : text;
+        return '(' + padded + ')';
+      }
+      return text;
+    }
+
+    
+    function resolveActiveReferrerPayment() {
+      const m = state.currentMember;
+      const rawRefId = m ? String(m.lineId || '').trim().toUpperCase() : '';
+      const pool = Array.isArray(state.members) ? state.members : [];
+
+      let refRec = rawRefId
+        ? pool.find(function(x) { return String(x.memberId || '').trim().toUpperCase() === rawRefId; })
+        : null;
+
+      if (!refRec && state.referrerPayment && (!rawRefId || String(state.referrerPayment.referrerId || '').toUpperCase() === rawRefId)) {
+        const rp = state.referrerPayment;
+        return {
+          referrerId: rp.referrerId || rawRefId || 'TW-NAMIS',
+          referrerName: rp.referrerName || '妍之馨總部',
+          hasPayUni: Boolean(rp.hasPayUni),
+          bankCodeDisplay: rp.bankCodeDisplay || formatBankCodeDisplay(rp.bankCode),
+          bankAccount: String(rp.bankAccount || '').trim(),
+          bankAccountImg: String(rp.bankAccountImg || '').trim()
+        };
+      }
+
+      if (!refRec) {
+        refRec = pool.find(function(x) { return String(x.memberId || '').trim().toUpperCase() === 'TW-NAMIS'; }) || null;
+      }
+
+      if (!refRec) {
+        return {
+          referrerId: rawRefId || 'TW-NAMIS',
+          referrerName: '妍之馨總部',
+          hasPayUni: true,
+          bankCodeDisplay: '',
+          bankAccount: '',
+          bankAccountImg: ''
+        };
+      }
+
+      const ownerName = (refRec.identityType === '公司' && refRec.companyName)
+        ? refRec.companyName
+        : (refRec.name || refRec.memberId);
+
+      return {
+        referrerId: refRec.memberId,
+        referrerName: ownerName,
+        hasPayUni: Boolean(refRec.hasPayUni),
+        bankCodeDisplay: refRec.bankCodeDisplay || formatBankCodeDisplay(refRec.bankCode),
+        bankAccount: String(refRec.bankAccount || '').trim(),
+        bankAccountImg: String(refRec.bankAccountImg || '').trim()
+      };
+    }
+
+    function parseMemberRegTimeMs(rawVal) {
+      if (!rawVal) return NaN;
+      const s = String(rawVal).trim();
+      const m = s.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[T\s-](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+      if (m) {
+        return new Date(
+          Number(m[1]),
+          Number(m[2]) - 1,
+          Number(m[3]),
+          Number(m[4] || 0),
+          Number(m[5] || 0),
+          Number(m[6] || 0)
+        ).getTime();
+      }
+      return NaN;
+    }
+
+    function formatDisplayJoinTime(rawVal) {
+      if (!rawVal) return '-';
+      const s = String(rawVal).trim();
+      const m = s.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[T\s-](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+      if (m) {
+        return m[1] + '/' + String(m[2]).padStart(2, '0') + '/' + String(m[3]).padStart(2, '0') +
+          (m[4] !== undefined ? (' ' + String(m[4]).padStart(2, '0') + ':' + String(m[5] || '0').padStart(2, '0') + ':' + String(m[6] || '0').padStart(2, '0')) : '');
+      }
+      return s;
+    }
+
+    
+    function buildCompanyDistributorAccounts(membersPool, targetMember) {
+      if (!targetMember) return [];
+      const targetName = String(targetMember.name || '').trim();
+      const targetDigits = String(targetMember.phone || '').replace(/\D/g, '');
+      const pool = Array.isArray(membersPool) && membersPool.length > 0 ? membersPool : [targetMember];
+
+      const matched = pool.filter(function(m) {
+        const sameName = String(m.name || '').trim() === targetName;
+        const mDigits = String(m.phone || '').replace(/\D/g, '');
+        const matchPhone = (mDigits === targetDigits) || (targetDigits.length >= 8 && mDigits.endsWith(targetDigits.slice(-9)));
+        if (!sameName || !matchPhone) return false;
+        const id = String(m.memberId || '').trim();
+        const type = String(m.memberType || '').trim();
+        const isDisIdentity = /^[A-Za-z]{2}-\d{2}-\d{4}-\d{3}$/i.test(id) || /^TW-NAMIS/i.test(id) || type.includes('經銷');
+        const isCompany = String(m.identityType || '').trim() === '公司';
+        return isDisIdentity && isCompany;
+      });
+
+      matched.sort(function(a, b) {
+        const tA = parseMemberRegTimeMs(a.registerTime);
+        const tB = parseMemberRegTimeMs(b.registerTime);
+        if (!isNaN(tA) && !isNaN(tB) && tA !== tB) return tA - tB;
+        return Number(a._rowId || 0) - Number(b._rowId || 0);
+      });
+
+      return matched.map(function(item, idx) {
+        return Object.assign({}, item, { seqNo: idx + 1 });
+      });
+    }
+
+    
+    function renderCompanyAccountSwitcher() {
+      const wrap = document.getElementById('companyAccountSwitcherWrap');
+      if (!wrap) return;
+
+      const accounts = Array.isArray(state.companyAccounts) ? state.companyAccounts : [];
+      if (accounts.length === 0 || !state.currentMember) {
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      const activeAcc = accounts.find(function(a) { return a.memberId === state.currentMember.memberId; }) || accounts[0];
+      const activeLabelEl = document.getElementById('companyAccountActiveLabel');
+      if (activeLabelEl) {
+        activeLabelEl.textContent = activeAcc.memberId + ' (' + activeAcc.seqNo + ')';
+      }
+
+      const titleEl = document.getElementById('companyDropdownTitle');
+      const subEl = document.getElementById('companyDropdownSubtitle');
+      const listEl = document.getElementById('companyDropdownList');
+
+      if (titleEl) {
+        titleEl.textContent = activeAcc.companyName || (activeAcc.name + '（公司戶）');
+      }
+      if (subEl) {
+        const taxText = activeAcc.companyTaxId ? ('統一編號：' + activeAcc.companyTaxId + ' ') : '';
+        subEl.textContent = taxText + '(共 ' + accounts.length + ' 組編號)';
+      }
+
+      if (listEl) {
+        listEl.innerHTML = '';
+        accounts.forEach(function(acc) {
+          const isSelected = acc.memberId === state.currentMember.memberId;
+          const isEffective = isDistributorMember(acc);
+          const rawStatus = String(acc.disStatus || '').trim() || '審核中';
+
+          let pillCls = 'border border-[#D97706] bg-[#FFFBEB] text-[#B45309]';
+          if (isEffective) {
+            pillCls = 'border border-[#15803D] bg-[#F0FDF4] text-[#15803D]';
+          } else if (rawStatus === '失效') {
+            pillCls = 'border border-[#B91C1C] bg-[#FEF2F2] text-[#B91C1C]';
+          }
+
+          const cardBtn = document.createElement('button');
+          cardBtn.type = 'button';
+          cardBtn.className = isSelected
+            ? 'w-full p-3.5 text-left rounded-xl border-2 border-[#1E3A8A] bg-white shadow-sm transition-all block'
+            : 'w-full p-3.5 text-left rounded-xl border border-[#E5E7EB] bg-white hover:border-[#94A3B8] transition-all block';
+
+          cardBtn.innerHTML =
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-sm font-mono font-bold text-[#111827] tracking-wide">' + acc.memberId + ' (' + acc.seqNo + ')</span>' +
+              '<span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full shrink-0 ' + pillCls + '">' + rawStatus + '</span>' +
+            '</div>' +
+            '<div class="text-xs text-[#4B5563] mt-1.5 font-mono">' +
+              (acc.name || '-') + ' · ' + formatDisplayJoinTime(acc.registerTime) +
+            '</div>';
+
+          cardBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('companyAccountDropdownMenu');
+            if (menu) menu.classList.add('hidden');
+            switchCompanyDistributorAccount(acc.memberId);
+          });
+
+          listEl.appendChild(cardBtn);
+        });
+      }
+    }
+
+    
+    function switchCompanyDistributorAccount(targetMemberId) {
+      const targetAcc = state.companyAccounts.find(function(a) { return a.memberId === targetMemberId; });
+      if (!targetAcc) return;
+
+      state.currentMember = targetAcc;
+      safeSetStorage('YZX_ACTIVE_MEMBER_ID', targetAcc.memberId);
+      safeSetStorage('YZX_CACHED_MEMBER', JSON.stringify(targetAcc));
+
+      state.orders = state.allOrders.filter(function(o) { return o.memberId === targetAcc.memberId; });
+      state.returns = state.allReturns.filter(function(r) { return r.memberId === targetAcc.memberId; });
+
+      updateMemberBadges();
+      renderCompanyAccountSwitcher();
+      renderAllViews();
+
+      const isEffective = isDistributorMember(targetAcc);
+      const rawStatus = String(targetAcc.disStatus || '').trim() || '審核中';
+      if (isEffective) {
+        showToast('已切換至 ' + targetAcc.memberId + ' (' + targetAcc.seqNo + ')｜有效經銷價已啟用', 'success');
+      } else {
+        showToast('已切換至 ' + targetAcc.memberId + ' (' + targetAcc.seqNo + ')｜狀態「' + rawStatus + '」依原價採購', 'info');
+      }
+    }
 
     
     
@@ -2361,8 +2734,12 @@
       const isBirthdayMonth = memberBirthMonth === currentMonth;
 
       
+      const isPendingDistributor = Boolean(m.memberType && String(m.memberType).includes('經銷') && !isDis);
       let vipText = '';
-      if (!isDis) {
+      if (isPendingDistributor) {
+        const pendingStatusLabel = String(m.disStatus || '').trim() || '審核中';
+        vipText = LINE_ICONS.alert + ' <span class="text-[#B91C1C] font-medium">經銷商狀態目前為「' + pendingStatusLabel + '」，審核通過為「有效」後方可享經銷價，目前依一般會員原價計算。</span>';
+      } else if (!isDis) {
         const vipValidity = calculateVipValidity(m, state.orders);
         if (isVip) {
           if (vipValidity && vipValidity.isExpiringSoon && vipValidity.renewalDiff > 0) {
@@ -2448,14 +2825,30 @@
       if (drawerBdayEl) drawerBdayEl.classList.add('hidden');
     }
 
-    function applyLoggedInMember(member, shelfProducts, memberOrders, memberReturns) {
+    function applyLoggedInMember(member, shelfProducts, memberOrders, memberReturns, companyAccountsList, referrerPaymentObj) {
       if (member && member.phone) {
         member.phone = formatPhoneStandard(member.phone);
       }
       state.currentMember = member;
+      if (referrerPaymentObj) {
+        state.referrerPayment = referrerPaymentObj;
+      }
+
+      if (Array.isArray(companyAccountsList) && companyAccountsList.length > 0) {
+        state.companyAccounts = companyAccountsList;
+      } else {
+        state.companyAccounts = buildCompanyDistributorAccounts(state.members, member);
+      }
+
       if (Array.isArray(shelfProducts)) state.shelfProducts = shelfProducts;
-      if (Array.isArray(memberOrders)) state.orders = memberOrders;
-      if (Array.isArray(memberReturns)) state.returns = memberReturns;
+      if (Array.isArray(memberOrders)) {
+        state.allOrders = memberOrders;
+        state.orders = memberOrders.filter(function(o) { return o.memberId === member.memberId; });
+      }
+      if (Array.isArray(memberReturns)) {
+        state.allReturns = memberReturns;
+        state.returns = memberReturns.filter(function(r) { return r.memberId === member.memberId; });
+      }
 
       
       safeSetStorage('YZX_ACTIVE_MEMBER_ID', member.memberId);
@@ -2470,6 +2863,7 @@
       headerArea.classList.remove('hidden');
       headerArea.classList.add('flex');
 
+      renderCompanyAccountSwitcher();
       updateMemberBadges();
       switchMainView('storefront');
       renderAllViews();
@@ -2484,14 +2878,20 @@
       const tierBadge = document.getElementById('profileMemberTier');
       if (tierBadge) {
         const isDis = isDistributorMember(m);
+        const isPendingDis = Boolean(m.memberType && String(m.memberType).includes('經銷') && !isDis);
+        const pendingStatusLabel = String(m.disStatus || '').trim() || '審核中';
         
         const badgeLabel = isDis 
           ? ('經銷商（' + m.memberId + '）') 
-          : (m.memberType + '（' + m.memberId + '）');
+          : (isPendingDis
+              ? ('經銷會員・' + pendingStatusLabel + '（' + m.memberId + '）')
+              : (m.memberType + '（' + m.memberId + '）'));
         tierBadge.textContent = badgeLabel;
 
         if (isDis) {
           tierBadge.className = 'px-2.5 py-0.5 text-xs bg-[#1E3A8A] text-white font-medium';
+        } else if (isPendingDis) {
+          tierBadge.className = 'px-2.5 py-0.5 text-xs border border-[#B91C1C] bg-[#FEF2F2] text-[#B91C1C] font-medium';
         } else if (m.memberType === 'VIP會員') {
           tierBadge.className = 'px-2.5 py-0.5 text-xs bg-[#111111] text-white font-medium';
         } else {
@@ -3697,15 +4097,20 @@
         
         let bottomActionsHtml = '';
         if (!isCancelled && !isReturned && currentStage === 1) {
-          const isUnpaidOnline = (order.orderStatus === '下訂' && order.payMethod !== '門市現場付款');
-          const repayIconsHtml = isUnpaidOnline
-            ? '<button type="button" data-repay-order="' + order.orderNo + '" data-repay-type="CARD" title="前往線上刷卡" aria-label="前往線上刷卡" class="w-11 h-11 btn-minimal-outline flex items-center justify-center">' +
-                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>' +
-              '</button>' +
-              '<button type="button" data-repay-order="' + order.orderNo + '" data-repay-type="ATM" title="前往ATM轉帳取號" aria-label="前往ATM轉帳取號" class="w-11 h-11 btn-minimal-outline flex items-center justify-center">' +
-                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/></svg>' +
+          const isBankRemitOrder = (order.orderStatus === '下訂' && order.payMethod === '銀行匯款');
+          const isUnpaidOnline = (order.orderStatus === '下訂' && order.payMethod !== '門市現場付款' && !isBankRemitOrder);
+          const repayIconsHtml = isBankRemitOrder
+            ? '<button type="button" data-view-bank-info="' + order.orderNo + '" title="檢視匯款帳戶資訊" aria-label="檢視匯款帳戶資訊" class="w-11 h-11 btn-minimal-outline flex items-center justify-center">' +
+                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>' +
               '</button>'
-            : '';
+            : (isUnpaidOnline
+                ? '<button type="button" data-repay-order="' + order.orderNo + '" data-repay-type="CARD" title="前往線上刷卡" aria-label="前往線上刷卡" class="w-11 h-11 btn-minimal-outline flex items-center justify-center">' +
+                    '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>' +
+                  '</button>' +
+                  '<button type="button" data-repay-order="' + order.orderNo + '" data-repay-type="ATM" title="前往ATM轉帳取號" aria-label="前往ATM轉帳取號" class="w-11 h-11 btn-minimal-outline flex items-center justify-center">' +
+                    '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/></svg>' +
+                  '</button>'
+                : '');
           bottomActionsHtml = '<div class="flex items-center space-x-2">' +
             repayIconsHtml +
             '<button type="button" data-cancel-order="' + order.orderNo + '" title="取消訂單" aria-label="取消訂單" class="w-11 h-11 btn-minimal-outline hover:border-[#B91C1C] hover:text-[#B91C1C] flex items-center justify-center">' +
@@ -4049,8 +4454,16 @@
           
           function resolveBestMemberProfile(candidates) {
             if (!candidates || candidates.length === 0) return null;
+            const companyAccounts = buildCompanyDistributorAccounts(candidates, candidates[0]);
+            if (companyAccounts.length > 0) {
+              const savedId = safeGetStorage('YZX_ACTIVE_MEMBER_ID');
+              const preserved = savedId ? companyAccounts.find(function(c) { return c.memberId === savedId; }) : null;
+              if (preserved) return preserved;
+              const validComp = companyAccounts.find(function(c) { return isDisMemberActive(c); });
+              return validComp || companyAccounts[0];
+            }
             const disRecord = candidates.find(function(m) { return isDisMemberActive(m); });
-            if (disRecord) return disRecord; 
+            if (disRecord) return disRecord;
             const memRecord = candidates.find(function(m) {
               const mid = String(m.memberId || '').toUpperCase();
               return mid.startsWith('MEM') || /^[A-Z]{2}-MEM-/.test(mid);
@@ -4062,47 +4475,68 @@
           const savedCredentialsRaw = safeGetStorage('YZX_REMEMBER_CREDENTIALS');
           const savedMemberId = safeGetStorage('YZX_ACTIVE_MEMBER_ID');
           let matchedMember = null;
+          let matchedPersonCandidates = [];
 
           if (savedCredentialsRaw) {
             try {
               const cred = JSON.parse(savedCredentialsRaw);
               const cleanDigits = String(cred.phone || '').replace(/\D/g, '');
-              
-              const matchedCandidates = state.members.filter(function(m) {
+              matchedPersonCandidates = state.members.filter(function(m) {
                 const sameName = String(m.name || '').trim() === String(cred.name || '').trim();
                 const mDigits = String(m.phone || '').replace(/\D/g, '');
                 return sameName && (mDigits === cleanDigits || (cleanDigits.length >= 8 && mDigits.endsWith(cleanDigits.slice(-9))));
               });
-              
-              matchedMember = resolveBestMemberProfile(matchedCandidates);
+              matchedMember = resolveBestMemberProfile(matchedPersonCandidates);
             } catch (e) {}
           }
 
           if (!matchedMember && savedMemberId) {
             const byIdMatch = state.members.find(function(m) { return m.memberId === savedMemberId; });
             if (byIdMatch) {
-              
               const cleanDigits = String(byIdMatch.phone || '').replace(/\D/g, '');
-              const samePersonCandidates = state.members.filter(function(m) {
+              matchedPersonCandidates = state.members.filter(function(m) {
                 const sameName = String(m.name || '').trim() === String(byIdMatch.name || '').trim();
                 const mDigits = String(m.phone || '').replace(/\D/g, '');
                 return sameName && (mDigits === cleanDigits || (cleanDigits.length >= 8 && mDigits.endsWith(cleanDigits.slice(-9))));
               });
-              matchedMember = resolveBestMemberProfile(samePersonCandidates);
+              matchedMember = resolveBestMemberProfile(matchedPersonCandidates);
             }
           }
 
           if (matchedMember) {
+            const allowedIds = matchedPersonCandidates.length > 0
+              ? matchedPersonCandidates.map(function(x) { return x.memberId; })
+              : [matchedMember.memberId];
+            const companyList = buildCompanyDistributorAccounts(state.members, matchedMember);
             applyLoggedInMember(
               matchedMember,
               state.shelfProducts,
-              state.orders.filter(function(o) { return o.memberId === matchedMember.memberId; }),
-              state.returns.filter(function(r) { return r.memberId === matchedMember.memberId; })
+              state.orders.filter(function(o) { return allowedIds.indexOf(o.memberId) !== -1; }),
+              state.returns.filter(function(r) { return allowedIds.indexOf(r.memberId) !== -1; }),
+              companyList
             );
           }
         }
       } catch (err) {
         showToast('資料載入中，請稍候重試', 'error');
+      }
+
+      
+      const companyDropdownBtn = document.getElementById('companyAccountDropdownBtn');
+      const companyDropdownMenu = document.getElementById('companyAccountDropdownMenu');
+      if (companyDropdownBtn && companyDropdownMenu) {
+        companyDropdownBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          renderCompanyAccountSwitcher();
+          companyDropdownMenu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', function(e) {
+          if (!companyDropdownMenu.classList.contains('hidden') &&
+              !companyDropdownMenu.contains(e.target) &&
+              !companyDropdownBtn.contains(e.target)) {
+            companyDropdownMenu.classList.add('hidden');
+          }
+        });
       }
 
       document.getElementById('tabSwitchLogin').addEventListener('click', function() {
@@ -4144,7 +4578,14 @@
             }
           } else {
             safeSetStorage('YZX_REMEMBER_CREDENTIALS', JSON.stringify({ name: name, phone: fullPhone }));
-            applyLoggedInMember(res.data.member, res.data.shelfProducts, res.data.orders, res.data.returns);
+            applyLoggedInMember(
+              res.data.member,
+              res.data.shelfProducts,
+              res.data.orders,
+              res.data.returns,
+              res.data.companyAccounts || [],
+              res.data.referrerPayment || null
+            );
           }
         } catch (err) {
           showAuthAlert('登入連線異常：' + err.message, 'red');
@@ -5038,14 +5479,53 @@
       }
 
       
-      async function executeOrderSubmission(chosenPayType, triggerBtn, statusTargetId) {
+      function openBankTransferModal(refPay, amountVal, viewOnlyMode) {
+        const ownerName = (refPay && refPay.referrerName) ? refPay.referrerName : '經銷商指定帳戶';
+        const codeText = (refPay && refPay.bankCodeDisplay) ? refPay.bankCodeDisplay : '（尚未設定代碼）';
+        const accText = (refPay && refPay.bankAccount) ? refPay.bankAccount : '（請聯繫推薦人確認帳號）';
+        const countryIso = getMemberCountryIso(state.currentMember);
+
+        document.getElementById('bankRemitOwnerName').textContent = ownerName + (refPay && refPay.referrerId ? ('（' + refPay.referrerId + '）') : '');
+        document.getElementById('bankRemitCodeText').textContent = codeText;
+        document.getElementById('bankRemitAccountText').textContent = accText;
+        document.getElementById('bankRemitAmountText').textContent = formatMoney(amountVal, countryIso);
+
+        const imgEl = document.getElementById('bankRemitAccountImg');
+        const imgWrap = document.getElementById('bankRemitImageWrap');
+        const parsedImgs = parseProductImages(refPay && refPay.bankAccountImg ? refPay.bankAccountImg : '', ownerName + ' 匯款帳戶');
+        if (imgEl && imgWrap) {
+          imgEl.src = parsedImgs[0];
+          imgEl.onerror = function() {
+            this.onerror = null;
+            this.src = makeMinimalistFallbackSvg('匯款帳戶存摺圖片');
+          };
+          imgWrap.classList.remove('hidden');
+        }
+
+        const formEl = document.getElementById('bankTransferConfirmForm');
+        const last5Input = document.getElementById('bankTransferLast5Input');
+        if (formEl) {
+          if (viewOnlyMode) {
+            formEl.classList.add('hidden');
+          } else {
+            formEl.classList.remove('hidden');
+          }
+        }
+        if (last5Input) last5Input.value = '';
+        setInlineNotice('bankTransferModalStatus', '');
+        document.getElementById('bankTransferModal').classList.remove('hidden');
+      }
+
+      
+      async function executeOrderSubmission(chosenPayType, triggerBtn, statusTargetId, bankTransferLast5) {
         const pkg = validateAndBuildCheckoutPayload();
         if (!pkg) return;
 
+        const isBankTransfer = Boolean(bankTransferLast5);
         state.selectedOnlinePayType = chosenPayType || 'CARD';
         const optimisticPayLabel = pkg.isPayOnSite
           ? '門市現場付款'
-          : (state.selectedOnlinePayType === 'ATM' ? '線上ATM' : '線上刷卡');
+          : (isBankTransfer ? '銀行匯款' : (state.selectedOnlinePayType === 'ATM' ? '線上ATM' : '線上刷卡'));
 
         if (!pkg.isStorePickup && state.currentDeliveryMode === 'home') {
           safeSetStorage('YZX_DEF_RECIPIENT_' + state.currentMember.memberId, JSON.stringify({
@@ -5074,7 +5554,7 @@
         });
         renderAllViews();
 
-        const actionText = pkg.isPayOnSite ? '成立訂單' : '建立金流訂單';
+        const actionText = (pkg.isPayOnSite || isBankTransfer) ? '成立訂單' : '建立金流訂單';
         try {
           const res = await runWithButtonProgress(triggerBtn, statusTargetId, actionText, () =>
             callBackend('submitCheckoutOrder', {
@@ -5085,10 +5565,11 @@
               recipientAddress: pkg.recipientAddress,
               deliveryTimeSlot: pkg.deliveryTimeSlot,
               note: [pkg.note, pkg.isStorePickup ? '【到店取貨】' : ''].filter(Boolean).join('｜'),
-              atmLast5: '',
-              payMethod: pkg.isPayOnSite ? '門市現場付款' : '',
+              atmLast5: isBankTransfer ? bankTransferLast5 : '',
+              payMethod: pkg.isPayOnSite ? '門市現場付款' : (isBankTransfer ? '銀行匯款' : ''),
               onlinePayType: state.selectedOnlinePayType,
               isPayOnSite: pkg.isPayOnSite,
+              isBankTransfer: isBankTransfer,
               isStorePickup: pkg.isStorePickup,
               totalAmount: pkg.totalAmount
             })
@@ -5096,11 +5577,17 @@
           if (res.status !== 'success') {
             state.orders = rollbackOrdersSnapshot;
             renderAllViews();
+            if (res.code === 'REQUIRE_BANK_TRANSFER' && res.data && res.data.referrerPayment) {
+              state.referrerPayment = res.data.referrerPayment;
+              document.getElementById('paymentChannelModal').classList.add('hidden');
+              openBankTransferModal(res.data.referrerPayment, pkg.totalAmount, false);
+              return;
+            }
             setInlineNotice(statusTargetId, res.message || '訂單提交失敗', 'red');
             return;
           }
           if (res.status === 'success') {
-          const resData = res.data;
+            const resData = res.data;
             if (resData.member) state.currentMember = resData.member;
             state.shelfProducts = resData.shelfProducts || state.shelfProducts;
             state.orders = resData.orders || [];
@@ -5109,7 +5596,9 @@
             renderAllViews();
 
             document.getElementById('paymentChannelModal').classList.add('hidden');
+            document.getElementById('bankTransferModal').classList.add('hidden');
             setInlineNotice('paymentChannelModalStatus', '');
+            setInlineNotice('bankTransferModalStatus', '');
             setInlineNotice('checkoutStatusNotice', '');
 
             if (resData.url || resData.virtualAccount) {
@@ -5135,7 +5624,9 @@
             } else {
               document.getElementById('cartDrawerBackdrop').classList.add('hidden');
               switchMainView('orders');
-              if (resData.willUpgradeOnPayment && !isDistributorMember(state.currentMember)) {
+              if (isBankTransfer) {
+                showToast('訂單 ' + resData.orderNo + ' 已建立！提醒您：若 7 日內未完成轉帳與審核，商品將自動退回購物車。', 'success');
+              } else if (resData.willUpgradeOnPayment && !isDistributorMember(state.currentMember)) {
                 showToast('訂單 ' + resData.orderNo + ' 建立成功！單筆滿 NT$ 28,000，將於確認收款完成後自動晉升為 VIP 會員（下次起享 85 折優惠）！', 'success');
               } else {
                 showToast('訂單成立！訂單編號：' + resData.orderNo, 'success');
@@ -5160,8 +5651,66 @@
           return;
         }
 
-        setInlineNotice('paymentChannelModalStatus', '');
-        document.getElementById('paymentChannelModal').classList.remove('hidden');
+        const refPay = resolveActiveReferrerPayment();
+        if (refPay && refPay.hasPayUni) {
+          setInlineNotice('paymentChannelModalStatus', '');
+          document.getElementById('paymentChannelModal').classList.remove('hidden');
+        } else {
+          openBankTransferModal(refPay, pkg.totalAmount, false);
+        }
+      });
+
+      
+      const bankTransferModalEl = document.getElementById('bankTransferModal');
+      document.getElementById('closeBankTransferModalBtn').addEventListener('click', () => {
+        bankTransferModalEl.classList.add('hidden');
+      });
+      bankTransferModalEl.addEventListener('click', (e) => {
+        if (e.target === bankTransferModalEl) {
+          bankTransferModalEl.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('copyBankAccountBtn').addEventListener('click', async () => {
+        const acc = document.getElementById('bankRemitAccountText').textContent.trim();
+        if (!acc || acc.indexOf('請聯繫') !== -1) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(acc);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = acc;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast('已複製匯款帳號：' + acc, 'success');
+        } catch (copyErr) {
+          showToast('請長按選取帳號進行複製', 'info');
+        }
+      });
+
+      document.getElementById('bankTransferConfirmForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        setInlineNotice('bankTransferModalStatus', '');
+        const last5 = document.getElementById('bankTransferLast5Input').value.trim().replace(/\D/g, '');
+        if (!/^\d{5}$/.test(last5)) {
+          setInlineNotice('bankTransferModalStatus', '請輸入正確的匯款帳號末五碼（5位半形數字）', 'red');
+          return;
+        }
+        await executeOrderSubmission('BANK', document.getElementById('submitBankTransferBtn'), 'bankTransferModalStatus', last5);
+      });
+
+      
+      document.getElementById('ordersListContainer').addEventListener('click', function(e) {
+        const viewBtn = e.target.closest('[data-view-bank-info]');
+        if (!viewBtn) return;
+        const targetOrderNo = viewBtn.getAttribute('data-view-bank-info');
+        const matchedItems = state.orders.filter(function(o) { return o.orderNo === targetOrderNo; });
+        const totalAmt = matchedItems.reduce(function(acc, r) { return acc + getOrderItemDisplaySubtotal(r); }, 0);
+        const refPay = resolveActiveReferrerPayment();
+        openBankTransferModal(refPay, totalAmt, true);
       });
 
       
@@ -5229,6 +5778,13 @@
       
       document.getElementById('logoutMemberBtn').addEventListener('click', () => {
         state.currentMember = null;
+        state.companyAccounts = [];
+        state.allOrders = [];
+        state.allReturns = [];
+        const companyWrap = document.getElementById('companyAccountSwitcherWrap');
+        const companyMenu = document.getElementById('companyAccountDropdownMenu');
+        if (companyWrap) companyWrap.classList.add('hidden');
+        if (companyMenu) companyMenu.classList.add('hidden');
         safeRemoveStorage('YZX_ACTIVE_MEMBER_ID');
         safeRemoveStorage('YZX_REMEMBER_CREDENTIALS');
         safeRemoveStorage('YZX_CACHED_MEMBER');
