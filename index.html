@@ -1665,20 +1665,71 @@
     }
 
     
+    function isDistributorAccount(member) {
+      if (!member) return false;
+      const target = (typeof member === 'object')
+        ? member
+        : (Array.isArray(state.members) ? state.members.find(function(x) { return x.memberId === String(member || '').trim(); }) : null);
+      if (!target) return false;
+      const id = String(target.memberId || '').trim();
+      const type = String(target.memberType || '').trim();
+      return /^[A-Za-z]{2}-\d{2}-\d{4}-\d{3}$/i.test(id) || /^TW-NAMIS/i.test(id) || type.includes('經銷');
+    }
+
+    
+    
+    
     function resolveActiveReferrerPayment() {
       const m = state.currentMember;
-      const rawRefId = m ? String(m.lineId || '').trim().toUpperCase() : '';
+      const hqDefault = {
+        isHqGateway: true,
+        referrerId: 'TW-NAMIS',
+        referrerName: '妍之馨總部',
+        hasPayUni: true,
+        bankCodeDisplay: '',
+        bankAccount: '',
+        bankAccountImg: ''
+      };
+
+      if (!m) return hqDefault;
+
+      
+      if (isDistributorAccount(m)) {
+        return hqDefault;
+      }
+
+      
+      const rawRefId = String(m.lineId || '').trim().toUpperCase();
+      if (!rawRefId || rawRefId === 'TW-NAMIS') {
+        return hqDefault;
+      }
+
       const pool = Array.isArray(state.members) ? state.members : [];
+      const refRec = pool.find(function(x) {
+        return String(x.memberId || '').trim().toUpperCase() === rawRefId;
+      }) || null;
 
-      let refRec = rawRefId
-        ? pool.find(function(x) { return String(x.memberId || '').trim().toUpperCase() === rawRefId; })
-        : null;
+      if (refRec) {
+        const ownerName = (refRec.identityType === '公司' && refRec.companyName)
+          ? refRec.companyName
+          : (refRec.name || refRec.memberId);
+        return {
+          isHqGateway: false,
+          referrerId: refRec.memberId,
+          referrerName: ownerName,
+          hasPayUni: Boolean(refRec.hasPayUni),
+          bankCodeDisplay: refRec.bankCodeDisplay || formatBankCodeDisplay(refRec.bankCode),
+          bankAccount: String(refRec.bankAccount || '').trim(),
+          bankAccountImg: String(refRec.bankAccountImg || '').trim()
+        };
+      }
 
-      if (!refRec && state.referrerPayment && (!rawRefId || String(state.referrerPayment.referrerId || '').toUpperCase() === rawRefId)) {
+      if (state.referrerPayment && String(state.referrerPayment.referrerId || '').trim().toUpperCase() === rawRefId) {
         const rp = state.referrerPayment;
         return {
-          referrerId: rp.referrerId || rawRefId || 'TW-NAMIS',
-          referrerName: rp.referrerName || '妍之馨總部',
+          isHqGateway: false,
+          referrerId: rp.referrerId || rawRefId,
+          referrerName: rp.referrerName || rawRefId,
           hasPayUni: Boolean(rp.hasPayUni),
           bankCodeDisplay: rp.bankCodeDisplay || formatBankCodeDisplay(rp.bankCode),
           bankAccount: String(rp.bankAccount || '').trim(),
@@ -1686,33 +1737,7 @@
         };
       }
 
-      if (!refRec) {
-        refRec = pool.find(function(x) { return String(x.memberId || '').trim().toUpperCase() === 'TW-NAMIS'; }) || null;
-      }
-
-      if (!refRec) {
-        return {
-          referrerId: rawRefId || 'TW-NAMIS',
-          referrerName: '妍之馨總部',
-          hasPayUni: true,
-          bankCodeDisplay: '',
-          bankAccount: '',
-          bankAccountImg: ''
-        };
-      }
-
-      const ownerName = (refRec.identityType === '公司' && refRec.companyName)
-        ? refRec.companyName
-        : (refRec.name || refRec.memberId);
-
-      return {
-        referrerId: refRec.memberId,
-        referrerName: ownerName,
-        hasPayUni: Boolean(refRec.hasPayUni),
-        bankCodeDisplay: refRec.bankCodeDisplay || formatBankCodeDisplay(refRec.bankCode),
-        bankAccount: String(refRec.bankAccount || '').trim(),
-        bankAccountImg: String(refRec.bankAccountImg || '').trim()
-      };
+      return hqDefault;
     }
 
     function parseMemberRegTimeMs(rawVal) {
@@ -4652,7 +4677,14 @@
             }
             safeSetStorage('YZX_REMEMBER_CREDENTIALS', JSON.stringify({ name: name, phone: fullPhone }));
             showToast('註冊成功！已自動為您登入專屬商城', 'success');
-            applyLoggedInMember(res.data.member, res.data.shelfProducts, res.data.orders || [], res.data.returns || []);
+            applyLoggedInMember(
+              res.data.member,
+              res.data.shelfProducts,
+              res.data.orders || [],
+              res.data.returns || [],
+              [],
+              res.data.referrerPayment || null
+            );
           }
         } catch (err) {
           showAuthAlert('註冊異常：' + err.message, 'red');
