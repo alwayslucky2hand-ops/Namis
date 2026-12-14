@@ -343,9 +343,9 @@
         </div>
 
         <div>
-          <label class="block text-xs text-[#555555] mb-1.5">推薦人編號</label>
-          <input type="text" id="regReferrer" placeholder="請輸入 TW- 開頭推薦人編號（若無填寫預設為妍之馨總部 TW-NAMIS）" class="input-minimal" />
-          <p class="mt-1 text-[11px] text-[#6B7280]">* 若無填寫預設為妍之馨總部 TW-NAMIS；若有填寫須為台灣 TW- 開頭編號</p>
+          <label class="block text-xs text-[#111111] mb-1.5">推薦人編號 *</label>
+          <input type="text" id="regReferrer" required placeholder="請輸入推薦人編號" class="input-minimal" />
+          <p class="mt-1 text-[11px] text-[#6B7280]">* 若無推薦人，請填寫總部編號 TW-NAMIS</p>
         </div>
 
         <div>
@@ -2182,6 +2182,14 @@
         });
         if (duplicate) {
           return { status: 'error', message: '此電話號碼已註冊過會員，請直接輸入姓名與電話登入。' };
+        }
+        const rawRef = String(payload.lineId || '').trim().toUpperCase();
+        if (!rawRef) {
+          return { status: 'error', message: '請填寫推薦人編號，若無推薦人請填寫總部編號 TW-NAMIS。' };
+        }
+        const refExists = db.members.find(m => String(m.memberId || '').trim().toUpperCase() === rawRef);
+        if (!refExists && rawRef !== 'TW-NAMIS') {
+          return { status: 'error', message: '查無此推薦人編號，請確認後重新輸入，或填寫總部編號 TW-NAMIS。' };
         }
         const nextRowId = db.members.length > 0 ? Math.max(...db.members.map(m => m._rowId)) + 1 : 2;
         const memberId = `MEM-${ts.compact}`;
@@ -4662,11 +4670,24 @@
         }
 
         
-        if (rawReferrer && !/^TW-/.test(rawReferrer)) {
-          showAuthAlert('推薦人編號必須為台灣 TW- 開頭，否則無法註冊進入商城。', 'red');
+        if (!rawReferrer) {
+          showAuthAlert('請填寫推薦人編號，若無推薦人請填寫總部編號 TW-NAMIS。', 'red');
           return;
         }
-        const referrer = rawReferrer || 'TW-NAMIS';
+        if (Array.isArray(state.members) && state.members.length > 0) {
+          const matchedRef = state.members.find(function(m) {
+            return String(m.memberId || '').trim().toUpperCase() === rawReferrer;
+          });
+          if (!matchedRef) {
+            showAuthAlert('查無此推薦人編號，請確認後重新輸入，或填寫總部編號 TW-NAMIS。', 'red');
+            return;
+          }
+          if (!/^TW-/.test(String(matchedRef.memberId || '').trim().toUpperCase())) {
+            showAuthAlert('推薦人編號須為台灣 TW- 開頭，或填寫總部編號 TW-NAMIS。', 'red');
+            return;
+          }
+        }
+        const referrer = rawReferrer;
 
         const btn = document.getElementById('registerSubmitBtn');
         try {
