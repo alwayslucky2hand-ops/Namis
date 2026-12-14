@@ -447,9 +447,9 @@
     </div>
 
     
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       
-      <div class="lg:col-span-5 p-6 hairline-border bg-white flex flex-col justify-between space-y-5">
+      <div class="lg:col-span-5 p-6 hairline-border bg-white flex flex-col justify-start space-y-6">
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 hairline-b">
             <h3 class="text-sm font-medium tracking-wider text-[#111111]">會員基本資料</h3>
@@ -529,6 +529,11 @@
                 <option value="09:00-11:30">09:00-11:30（上午）</option>
                 <option value="13:30-18:00">13:30-18:00（下午）</option>
               </select>
+            </div>
+
+            <div>
+              <label for="memberDefEmail" class="block text-xs text-[#555555] mb-1">Email</label>
+              <input type="email" id="memberDefEmail" placeholder="請填寫可接收通知之電子信箱" class="input-minimal" />
             </div>
 
             <div>
@@ -837,10 +842,6 @@
               <label class="block text-xs text-[#4B5563] mb-1">電話 *</label>
               <input type="tel" id="shipRecipientPhone" required placeholder="請輸入聯絡行動電話號碼" class="input-minimal" />
             </div>
-            <div>
-              <label class="block text-xs text-[#4B5563] mb-1">信箱 *</label>
-              <input type="email" id="shipRecipientEmail" required placeholder="請填寫可接收付款與訂單通知之電子信箱" class="input-minimal" />
-            </div>
           </div>
 
           
@@ -881,6 +882,10 @@
                 <option value="09:00-11:30">09:00-11:30（上午）</option>
                 <option value="13:30-18:00">13:30-18:00（下午）</option>
               </select>
+            </div>
+            <div>
+              <label for="shipRecipientEmail" class="block text-xs text-[#4B5563] mb-1">Email</label>
+              <input type="email" id="shipRecipientEmail" placeholder="請填寫可接收訂單通知之電子信箱" class="input-minimal" />
             </div>
             <div>
               <label class="block text-xs text-[#4B5563] mb-1">備註</label>
@@ -2707,7 +2712,8 @@
           deliveryTimeSlot: '09:00-11:30',
           note: '',
           invoiceTitle: '',
-          invoiceTaxId: ''
+          invoiceTaxId: '',
+          email: ''
         };
       }
 
@@ -2717,8 +2723,10 @@
       if (localSaved) {
         try { cachedObj = JSON.parse(localSaved); } catch (e) {}
       }
-      if (!cachedObj && state.defaultRecipient) {
-        cachedObj = state.defaultRecipient;
+      if (state.defaultRecipient) {
+        cachedObj = Object.assign({}, cachedObj || {}, state.defaultRecipient);
+      } else if (state.defaultRecipients && state.defaultRecipients[m.memberId]) {
+        cachedObj = Object.assign({}, cachedObj || {}, state.defaultRecipients[m.memberId]);
       }
 
       const ordersWithAddr = state.orders.filter(function(o) { return o.memberId === m.memberId && o.recipientAddress; });
@@ -2737,7 +2745,8 @@
           : ((latestTaxOrder && latestTaxOrder.invoiceTitle) || ''),
         invoiceTaxId: (cachedObj && cachedObj.invoiceTaxId !== undefined)
           ? cachedObj.invoiceTaxId
-          : ((latestTaxOrder && latestTaxOrder.invoiceTaxId) || '')
+          : ((latestTaxOrder && latestTaxOrder.invoiceTaxId) || ''),
+        email: (cachedObj && cachedObj.email !== undefined) ? String(cachedObj.email || '').trim() : ''
       };
     }
 
@@ -3006,9 +3015,11 @@
       const defNoteEl = document.getElementById('memberDefNote');
       const defTitleEl = document.getElementById('memberDefInvoiceTitle');
       const defTaxIdEl = document.getElementById('memberDefInvoiceTaxId');
+      const defEmailEl = document.getElementById('memberDefEmail');
       if (defNoteEl) defNoteEl.value = defRec.note || '';
       if (defTitleEl) defTitleEl.value = defRec.invoiceTitle || '';
       if (defTaxIdEl) defTaxIdEl.value = defRec.invoiceTaxId || '';
+      if (defEmailEl) defEmailEl.value = defRec.email || '';
 
       
       const vipStartRow = document.getElementById('profileVipStartRow');
@@ -3952,10 +3963,6 @@
       const latestRec = getLatestRecipientProfile();
       document.getElementById('shipRecipientName').value = latestRec.recipientName || '';
       document.getElementById('shipRecipientPhone').value = latestRec.recipientPhone || '';
-      const emailEl = document.getElementById('shipRecipientEmail');
-      if (emailEl && !emailEl.value) {
-        emailEl.value = state.currentMember.email || '';
-      }
       document.getElementById('shipRecipientAddress').value = latestRec.recipientAddress || '';
       if (latestRec.deliveryTimeSlot) {
         document.getElementById('shipDeliveryTime').value = latestRec.deliveryTimeSlot;
@@ -3972,6 +3979,12 @@
       if (taxBox) taxBox.classList.add('hidden');
       if (titleEl) titleEl.value = latestRec.invoiceTitle || '';
       if (taxIdEl) taxIdEl.value = latestRec.invoiceTaxId || '';
+
+      
+      const emailEl = document.getElementById('shipRecipientEmail');
+      if (emailEl) {
+        emailEl.value = latestRec.email ? latestRec.email : '';
+      }
     }
 
     
@@ -4590,6 +4603,7 @@
           state.returns = res.data.returns || [];
           if (Array.isArray(res.data.priceTable)) state.priceTable = res.data.priceTable;
           if (res.data.exchangeRates) state.exchangeRates = res.data.exchangeRates;
+          if (res.data.defaultRecipients) state.defaultRecipients = res.data.defaultRecipients;
 
           
           function isDisMemberActive(m) {
@@ -4732,6 +4746,10 @@
               showAuthAlert(res.message || '登入失敗，請確認姓名與電話', 'red');
             }
           } else {
+            if (res.data.defaultRecipient) {
+              state.defaultRecipient = res.data.defaultRecipient;
+              safeSetStorage('YZX_DEF_RECIPIENT_' + res.data.member.memberId, JSON.stringify(res.data.defaultRecipient));
+            }
             safeSetStorage('YZX_REMEMBER_CREDENTIALS', JSON.stringify({ name: name, phone: fullPhone }));
             applyLoggedInMember(
               res.data.member,
@@ -5180,6 +5198,7 @@
         const note = (document.getElementById('memberDefNote').value || '').trim();
         const invoiceTitle = (document.getElementById('memberDefInvoiceTitle').value || '').trim();
         const invoiceTaxId = (document.getElementById('memberDefInvoiceTaxId').value || '').trim().replace(/\D/g, '');
+        const email = (document.getElementById('memberDefEmail').value || '').trim();
         document.getElementById('memberDefInvoiceTaxId').value = invoiceTaxId;
 
         if (invoiceTaxId && !/^\d{8}$/.test(invoiceTaxId)) {
@@ -5196,10 +5215,14 @@
             deliveryTimeSlot: deliveryTimeSlot,
             note: note,
             invoiceTitle: invoiceTitle,
-            invoiceTaxId: invoiceTaxId
+            invoiceTaxId: invoiceTaxId,
+            email: email
           };
           state.defaultRecipient = profileObj;
+          if (!state.defaultRecipients) state.defaultRecipients = {};
+          state.defaultRecipients[state.currentMember.memberId] = profileObj;
           safeSetStorage('YZX_DEF_RECIPIENT_' + state.currentMember.memberId, JSON.stringify(profileObj));
+          fillDefaultRecipientInfo();
 
           const res = await runWithButtonProgress(saveBtn, null, '儲存資訊', function() {
             return callBackend('updateDefaultRecipient', Object.assign({ memberId: state.currentMember.memberId }, profileObj));
@@ -5207,7 +5230,7 @@
           if (res.status === 'success' && res.data && res.data.orders) {
             state.orders = res.data.orders;
           }
-          showToast('✓ 收件資料已更新', 'success');
+          showToast('收件資料已更新', 'success');
         } catch (err) {
           showToast('儲存異常: ' + err.message, 'error');
         }
@@ -5238,6 +5261,7 @@
 
       document.getElementById('memberOpenCheckoutDrawerBtn').addEventListener('click', function() {
         renderCartDrawer();
+        fillDefaultRecipientInfo();
         switchCartDrawerStep(1);
         document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
       });
@@ -5344,6 +5368,7 @@
         showToast('已加入購物車', 'success');
 
         
+        fillDefaultRecipientInfo();
         document.getElementById('productDetailModal').classList.add('hidden');
         document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
         switchCartDrawerStep(1);
@@ -5380,6 +5405,7 @@
       
       document.getElementById('openCartDrawerBtn').addEventListener('click', () => {
         renderCartDrawer();
+        fillDefaultRecipientInfo();
         switchCartDrawerStep(1);
         document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
       });
@@ -5645,8 +5671,8 @@
         const deliveryTimeSlot = document.getElementById('shipDeliveryTime').value;
         const note = document.getElementById('shipOrderNote').value.trim();
 
-        if (!recipientName || !recipientPhone || !recipientEmail || !recipientAddress) {
-          setInlineNotice('checkoutStatusNotice', '請完整填寫姓名、電話、信箱與配送地址', 'red');
+        if (!recipientName || !recipientPhone || !recipientAddress) {
+          setInlineNotice('checkoutStatusNotice', '請完整填寫姓名、電話與配送地址', 'red');
           return null;
         }
 
@@ -6018,6 +6044,7 @@
       document.getElementById('logoutMemberBtn').addEventListener('click', () => {
         state.currentMember = null;
         state.companyAccounts = [];
+        state.defaultRecipient = null;
         state.allOrders = [];
         state.allReturns = [];
         const companyWrap = document.getElementById('companyAccountSwitcherWrap');
