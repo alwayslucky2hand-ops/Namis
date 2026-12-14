@@ -2609,6 +2609,22 @@
     }
 
     
+    function isEligibleBirthdayConsumer(member) {
+      const m = member || state.currentMember;
+      if (!m) return false;
+      const id = String(m.memberId || '').trim();
+      const type = String(m.memberType || '').trim();
+      const isDis = /^[A-Za-z]{2}-\d{2}-\d{4}-\d{3}$/i.test(id) || /^TW-NAMIS/i.test(id) || type.includes('經銷');
+      if (isDis) return false;
+      if (type !== '一般會員' && type !== 'VIP會員') return false;
+      const refId = String(m.lineId || '').trim().toUpperCase();
+      if (refId !== 'TW-NAMIS') return false;
+      if (getMemberCountryIso(m) !== 'TW') return false;
+      const currentMonth = new Date().getMonth() + 1;
+      return getMemberBirthMonth(m) === currentMonth;
+    }
+
+    
     function formatPhoneStandard(val) {
       if (val === null || val === undefined || val === '') return '';
       let s = String(val).trim();
@@ -2754,9 +2770,7 @@
       const diffVip = Math.max(0, vipThreshold - cartTotal);
 
       
-      const currentMonth = new Date().getMonth() + 1;
-      const memberBirthMonth = getMemberBirthMonth(m);
-      const isBirthdayMonth = memberBirthMonth === currentMonth;
+      const isBirthdayMonth = isEligibleBirthdayConsumer(m);
 
       
       const isPendingDistributor = Boolean(m.memberType && String(m.memberType).includes('經銷') && !isDis);
@@ -3465,8 +3479,7 @@
       const countryIso = getMemberCountryIso(state.currentMember);
       const overseasRule = OVERSEAS_RULES[countryIso];
       const isOverseas = (countryIso !== 'TW');
-      const currentMonth = new Date().getMonth() + 1;
-      const isBirthdayMonth = state.currentMember && (getMemberBirthMonth(state.currentMember) === currentMonth);
+      const isBirthdayMonth = isEligibleBirthdayConsumer(state.currentMember);
       const isStorePickup = !isOverseas && state.currentDeliveryMode === 'store';
       const shippingFee = isStorePickup ? 0 : calculateShippingFee(subtotal, isBirthdayMonth, countryIso);
       const finalTotal = subtotal > 0 ? (subtotal + shippingFee) : 0;
@@ -3629,8 +3642,7 @@
       const countryIso = getMemberCountryIso(state.currentMember);
       const isOverseas = (countryIso !== 'TW');
       const subtotal = cartRows.reduce(function(acc, r) { return acc + getOrderItemDisplaySubtotal(r); }, 0);
-      const currentMonth = new Date().getMonth() + 1;
-      const isBirthdayMonth = !isOverseas && state.currentMember && (getMemberBirthMonth(state.currentMember) === currentMonth);
+      const isBirthdayMonth = isEligibleBirthdayConsumer(state.currentMember);
       const isStorePickup = !isOverseas && state.currentDeliveryMode === 'store';
       const shippingFee = isStorePickup ? 0 : calculateShippingFee(subtotal, isBirthdayMonth, countryIso);
       const finalTotal = subtotal > 0 ? (subtotal + shippingFee) : 0;
@@ -5491,8 +5503,7 @@
         const isStorePickup = (countryIso === 'TW') && state.currentDeliveryMode === 'store';
         const isPayOnSite = isStorePickup && document.getElementById('payOnSiteCheckbox') && document.getElementById('payOnSiteCheckbox').checked;
 
-        const currentMonth = new Date().getMonth() + 1;
-        const isBirthdayMonth = (countryIso === 'TW') && state.currentMember && (getMemberBirthMonth(state.currentMember) === currentMonth);
+        const isBirthdayMonth = isEligibleBirthdayConsumer(state.currentMember);
         const shippingFee = isStorePickup ? 0 : calculateShippingFee(subtotal, isBirthdayMonth, countryIso);
         const totalAmount = subtotal + shippingFee;
 
