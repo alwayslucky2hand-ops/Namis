@@ -531,6 +531,21 @@
               </select>
             </div>
 
+            <div>
+              <label for="memberDefNote" class="block text-xs text-[#555555] mb-1">備註</label>
+              <input type="text" id="memberDefNote" placeholder="請輸入管理室代收或包裝需求" class="input-minimal" />
+            </div>
+
+            <div>
+              <label for="memberDefInvoiceTitle" class="block text-xs text-[#555555] mb-1">抬頭</label>
+              <input type="text" id="memberDefInvoiceTitle" placeholder="請填寫發票開立之公司抬頭" class="input-minimal" />
+            </div>
+
+            <div>
+              <label for="memberDefInvoiceTaxId" class="block text-xs text-[#555555] mb-1">統編</label>
+              <input type="text" id="memberDefInvoiceTaxId" inputmode="numeric" maxlength="8" placeholder="請輸入8碼統一編號半形數字" class="input-minimal font-mono" />
+            </div>
+
             <div class="pt-2 flex justify-end">
               <button type="submit" id="saveMemberDefRecipientBtn" class="px-5 py-2.5 text-xs btn-minimal-dark">
                 儲存資訊
@@ -870,6 +885,25 @@
             <div>
               <label class="block text-xs text-[#4B5563] mb-1">備註</label>
               <input type="text" id="shipOrderNote" placeholder="請輸入管理室代收或包裝需求" class="input-minimal" />
+            </div>
+          </div>
+
+          
+          <div class="pt-1 space-y-3">
+            <label class="flex items-center space-x-2 cursor-pointer select-none">
+              <input type="checkbox" id="needInvoiceTaxIdCheckbox" class="w-4 h-4 text-[#1D4ED8] border-[#94A3B8] rounded cursor-pointer" />
+              <span class="text-xs font-medium text-[#262626]">是否需要發票打統編</span>
+            </label>
+
+            <div id="invoiceTaxIdFieldsBox" class="hidden p-3.5 bg-[#FAFAFA] border border-[#E5E7EB] space-y-3">
+              <div>
+                <label for="shipInvoiceTitle" class="block text-xs text-[#4B5563] mb-1">抬頭 *</label>
+                <input type="text" id="shipInvoiceTitle" placeholder="請填寫發票開立之公司抬頭" class="input-minimal" />
+              </div>
+              <div>
+                <label for="shipInvoiceTaxId" class="block text-xs text-[#4B5563] mb-1">統編 *</label>
+                <input type="text" id="shipInvoiceTaxId" inputmode="numeric" maxlength="8" placeholder="請輸入8碼統一編號半形數字" class="input-minimal font-mono" />
+              </div>
             </div>
           </div>
         </div>
@@ -2617,17 +2651,19 @@
     }
 
     
+    
+    
     function isEligibleBirthdayConsumer(member) {
       const m = member || state.currentMember;
       if (!m) return false;
+      if (getMemberCountryIso(m) !== 'TW') return false;
       const id = String(m.memberId || '').trim();
       const type = String(m.memberType || '').trim();
       const isDis = /^[A-Za-z]{2}-\d{2}-\d{4}-\d{3}$/i.test(id) || /^TW-NAMIS/i.test(id) || type.includes('經銷');
-      if (isDis) return false;
-      if (type !== '一般會員' && type !== 'VIP會員') return false;
-      const refId = String(m.lineId || '').trim().toUpperCase();
-      if (refId !== 'TW-NAMIS') return false;
-      if (getMemberCountryIso(m) !== 'TW') return false;
+      const isConsumerWithHqRef = !isDis &&
+        (type === '一般會員' || type === 'VIP會員') &&
+        String(m.lineId || '').trim().toUpperCase() === 'TW-NAMIS';
+      if (!isDis && !isConsumerWithHqRef) return false;
       const currentMonth = new Date().getMonth() + 1;
       return getMemberBirthMonth(m) === currentMonth;
     }
@@ -2663,41 +2699,45 @@
     
     function getLatestRecipientProfile() {
       const m = state.currentMember;
-      if (!m) return { recipientName: '', recipientPhone: '', recipientAddress: '', deliveryTimeSlot: '09:00-11:30' };
+      if (!m) {
+        return {
+          recipientName: '',
+          recipientPhone: '',
+          recipientAddress: '',
+          deliveryTimeSlot: '09:00-11:30',
+          note: '',
+          invoiceTitle: '',
+          invoiceTaxId: ''
+        };
+      }
 
       const memberStdPhone = formatPhoneStandard(m.phone || '');
-
       const localSaved = safeGetStorage('YZX_DEF_RECIPIENT_' + m.memberId);
       let cachedObj = null;
       if (localSaved) {
         try { cachedObj = JSON.parse(localSaved); } catch (e) {}
       }
+      if (!cachedObj && state.defaultRecipient) {
+        cachedObj = state.defaultRecipient;
+      }
 
       const ordersWithAddr = state.orders.filter(function(o) { return o.memberId === m.memberId && o.recipientAddress; });
-      if (ordersWithAddr.length > 0) {
-        const latest = ordersWithAddr[ordersWithAddr.length - 1];
-        return {
-          recipientName: latest.recipientName || m.name || '',
-          recipientPhone: formatPhoneStandard(latest.recipientPhone || memberStdPhone),
-          recipientAddress: latest.recipientAddress || '',
-          deliveryTimeSlot: latest.deliveryTimeSlot || '09:00-11:30'
-        };
-      }
-
-      if (cachedObj) {
-        return {
-          recipientName: cachedObj.recipientName || m.name || '',
-          recipientPhone: formatPhoneStandard(cachedObj.recipientPhone || memberStdPhone),
-          recipientAddress: cachedObj.recipientAddress || '',
-          deliveryTimeSlot: cachedObj.deliveryTimeSlot || '09:00-11:30'
-        };
-      }
+      const latestOrder = ordersWithAddr.length > 0 ? ordersWithAddr[ordersWithAddr.length - 1] : null;
+      const ordersWithTax = state.orders.filter(function(o) { return o.memberId === m.memberId && (o.invoiceTitle || o.invoiceTaxId); });
+      const latestTaxOrder = ordersWithTax.length > 0 ? ordersWithTax[ordersWithTax.length - 1] : null;
 
       return {
-        recipientName: m.name || '',
-        recipientPhone: memberStdPhone,
-        recipientAddress: '',
-        deliveryTimeSlot: '09:00-11:30'
+        recipientName: (cachedObj && cachedObj.recipientName) || (latestOrder && latestOrder.recipientName) || m.name || '',
+        recipientPhone: formatPhoneStandard((cachedObj && cachedObj.recipientPhone) || (latestOrder && latestOrder.recipientPhone) || memberStdPhone),
+        recipientAddress: (cachedObj && cachedObj.recipientAddress) || (latestOrder && latestOrder.recipientAddress) || '',
+        deliveryTimeSlot: (cachedObj && cachedObj.deliveryTimeSlot) || (latestOrder && latestOrder.deliveryTimeSlot) || '09:00-11:30',
+        note: (cachedObj && cachedObj.note !== undefined) ? cachedObj.note : '',
+        invoiceTitle: (cachedObj && cachedObj.invoiceTitle !== undefined)
+          ? cachedObj.invoiceTitle
+          : ((latestTaxOrder && latestTaxOrder.invoiceTitle) || ''),
+        invoiceTaxId: (cachedObj && cachedObj.invoiceTaxId !== undefined)
+          ? cachedObj.invoiceTaxId
+          : ((latestTaxOrder && latestTaxOrder.invoiceTaxId) || '')
       };
     }
 
@@ -2963,6 +3003,12 @@
       document.getElementById('memberDefRecipientPhone').value = formatPhoneStandard(defRec.recipientPhone || m.phone || '');
       document.getElementById('memberDefRecipientAddress').value = defRec.recipientAddress || '';
       document.getElementById('memberDefDeliveryTime').value = defRec.deliveryTimeSlot || '09:00-11:30';
+      const defNoteEl = document.getElementById('memberDefNote');
+      const defTitleEl = document.getElementById('memberDefInvoiceTitle');
+      const defTaxIdEl = document.getElementById('memberDefInvoiceTaxId');
+      if (defNoteEl) defNoteEl.value = defRec.note || '';
+      if (defTitleEl) defTitleEl.value = defRec.invoiceTitle || '';
+      if (defTaxIdEl) defTaxIdEl.value = defRec.invoiceTaxId || '';
 
       
       const vipStartRow = document.getElementById('profileVipStartRow');
@@ -3914,6 +3960,18 @@
       if (latestRec.deliveryTimeSlot) {
         document.getElementById('shipDeliveryTime').value = latestRec.deliveryTimeSlot;
       }
+      const noteEl = document.getElementById('shipOrderNote');
+      if (noteEl) {
+        noteEl.value = latestRec.note || '';
+      }
+      const taxCb = document.getElementById('needInvoiceTaxIdCheckbox');
+      const taxBox = document.getElementById('invoiceTaxIdFieldsBox');
+      const titleEl = document.getElementById('shipInvoiceTitle');
+      const taxIdEl = document.getElementById('shipInvoiceTaxId');
+      if (taxCb) taxCb.checked = false;
+      if (taxBox) taxBox.classList.add('hidden');
+      if (titleEl) titleEl.value = latestRec.invoiceTitle || '';
+      if (taxIdEl) taxIdEl.value = latestRec.invoiceTaxId || '';
     }
 
     
@@ -5119,20 +5177,32 @@
         document.getElementById('memberDefRecipientPhone').value = recipientPhone;
         const recipientAddress = document.getElementById('memberDefRecipientAddress').value.trim();
         const deliveryTimeSlot = document.getElementById('memberDefDeliveryTime').value;
+        const note = (document.getElementById('memberDefNote').value || '').trim();
+        const invoiceTitle = (document.getElementById('memberDefInvoiceTitle').value || '').trim();
+        const invoiceTaxId = (document.getElementById('memberDefInvoiceTaxId').value || '').trim().replace(/\D/g, '');
+        document.getElementById('memberDefInvoiceTaxId').value = invoiceTaxId;
+
+        if (invoiceTaxId && !/^\d{8}$/.test(invoiceTaxId)) {
+          showToast('統一編號須為 8 碼半形阿拉伯數字', 'error');
+          return;
+        }
 
         const saveBtn = document.getElementById('saveMemberDefRecipientBtn');
         try {
-          const profileObj = { recipientName: recipientName, recipientPhone: recipientPhone, recipientAddress: recipientAddress, deliveryTimeSlot: deliveryTimeSlot };
+          const profileObj = {
+            recipientName: recipientName,
+            recipientPhone: recipientPhone,
+            recipientAddress: recipientAddress,
+            deliveryTimeSlot: deliveryTimeSlot,
+            note: note,
+            invoiceTitle: invoiceTitle,
+            invoiceTaxId: invoiceTaxId
+          };
+          state.defaultRecipient = profileObj;
           safeSetStorage('YZX_DEF_RECIPIENT_' + state.currentMember.memberId, JSON.stringify(profileObj));
 
           const res = await runWithButtonProgress(saveBtn, null, '儲存資訊', function() {
-            return callBackend('updateDefaultRecipient', {
-              memberId: state.currentMember.memberId,
-              recipientName: recipientName,
-              recipientPhone: recipientPhone,
-              recipientAddress: recipientAddress,
-              deliveryTimeSlot: deliveryTimeSlot
-            });
+            return callBackend('updateDefaultRecipient', Object.assign({ memberId: state.currentMember.memberId }, profileObj));
           });
           if (res.status === 'success' && res.data && res.data.orders) {
             state.orders = res.data.orders;
@@ -5142,6 +5212,28 @@
           showToast('儲存異常: ' + err.message, 'error');
         }
       });
+
+      
+      const needTaxIdCbEl = document.getElementById('needInvoiceTaxIdCheckbox');
+      const invoiceTaxIdBoxEl = document.getElementById('invoiceTaxIdFieldsBox');
+      if (needTaxIdCbEl && invoiceTaxIdBoxEl) {
+        needTaxIdCbEl.addEventListener('change', function() {
+          if (needTaxIdCbEl.checked) {
+            invoiceTaxIdBoxEl.classList.remove('hidden');
+            const latestRec = getLatestRecipientProfile();
+            const titleInput = document.getElementById('shipInvoiceTitle');
+            const taxIdInput = document.getElementById('shipInvoiceTaxId');
+            if (titleInput && !titleInput.value.trim() && latestRec.invoiceTitle) {
+              titleInput.value = latestRec.invoiceTitle;
+            }
+            if (taxIdInput && !taxIdInput.value.trim() && latestRec.invoiceTaxId) {
+              taxIdInput.value = latestRec.invoiceTaxId;
+            }
+          } else {
+            invoiceTaxIdBoxEl.classList.add('hidden');
+          }
+        });
+      }
 
 
       document.getElementById('memberOpenCheckoutDrawerBtn').addEventListener('click', function() {
@@ -5576,6 +5668,21 @@
         const isStorePickup = (countryIso === 'TW') && state.currentDeliveryMode === 'store';
         const isPayOnSite = isStorePickup && document.getElementById('payOnSiteCheckbox') && document.getElementById('payOnSiteCheckbox').checked;
 
+        const needInvoiceTaxId = Boolean(document.getElementById('needInvoiceTaxIdCheckbox') && document.getElementById('needInvoiceTaxIdCheckbox').checked);
+        const invoiceTitle = needInvoiceTaxId ? (document.getElementById('shipInvoiceTitle').value || '').trim() : '';
+        const invoiceTaxId = needInvoiceTaxId ? (document.getElementById('shipInvoiceTaxId').value || '').trim().replace(/\D/g, '') : '';
+
+        if (needInvoiceTaxId) {
+          if (!invoiceTitle) {
+            setInlineNotice('checkoutStatusNotice', '已勾選發票打統編，請填寫抬頭', 'red');
+            return null;
+          }
+          if (!/^\d{8}$/.test(invoiceTaxId)) {
+            setInlineNotice('checkoutStatusNotice', '統一編號須為 8 碼半形阿拉伯數字', 'red');
+            return null;
+          }
+        }
+
         const isBirthdayMonth = isEligibleBirthdayConsumer(state.currentMember);
         const shippingFee = isStorePickup ? 0 : calculateShippingFee(subtotal, isBirthdayMonth, countryIso);
         const totalAmount = subtotal + shippingFee;
@@ -5588,6 +5695,9 @@
           recipientAddress,
           deliveryTimeSlot,
           note,
+          needInvoiceTaxId,
+          invoiceTitle,
+          invoiceTaxId,
           isStorePickup,
           isPayOnSite,
           totalAmount
@@ -5644,12 +5754,18 @@
           : (isBankTransfer ? '銀行匯款' : (state.selectedOnlinePayType === 'ATM' ? '線上ATM' : '線上刷卡'));
 
         if (!pkg.isStorePickup && state.currentDeliveryMode === 'home') {
-          safeSetStorage('YZX_DEF_RECIPIENT_' + state.currentMember.memberId, JSON.stringify({
+          const prevProfile = getLatestRecipientProfile();
+          const updatedProfile = {
             recipientName: pkg.recipientName,
             recipientPhone: pkg.recipientPhone,
             recipientAddress: pkg.recipientAddress,
-            deliveryTimeSlot: pkg.deliveryTimeSlot
-          }));
+            deliveryTimeSlot: pkg.deliveryTimeSlot,
+            note: pkg.note || prevProfile.note || '',
+            invoiceTitle: pkg.needInvoiceTaxId ? pkg.invoiceTitle : (prevProfile.invoiceTitle || ''),
+            invoiceTaxId: pkg.needInvoiceTaxId ? pkg.invoiceTaxId : (prevProfile.invoiceTaxId || '')
+          };
+          state.defaultRecipient = updatedProfile;
+          safeSetStorage('YZX_DEF_RECIPIENT_' + state.currentMember.memberId, JSON.stringify(updatedProfile));
         }
 
         
@@ -5666,6 +5782,9 @@
             o.recipientPhone = pkg.recipientPhone;
             o.recipientAddress = pkg.recipientAddress;
             o.deliveryTimeSlot = pkg.deliveryTimeSlot;
+            o.needInvoiceTaxId = pkg.needInvoiceTaxId ? '是' : '否';
+            o.invoiceTitle = pkg.invoiceTitle || '';
+            o.invoiceTaxId = pkg.invoiceTaxId || '';
           }
         });
         renderAllViews();
@@ -5681,6 +5800,9 @@
               recipientAddress: pkg.recipientAddress,
               deliveryTimeSlot: pkg.deliveryTimeSlot,
               note: [pkg.note, pkg.isStorePickup ? '【到店取貨】' : ''].filter(Boolean).join('｜'),
+              needInvoiceTaxId: pkg.needInvoiceTaxId,
+              invoiceTitle: pkg.invoiceTitle,
+              invoiceTaxId: pkg.invoiceTaxId,
               atmLast5: isBankTransfer ? bankTransferLast5 : '',
               payMethod: pkg.isPayOnSite ? '門市現場付款' : (isBankTransfer ? '銀行匯款' : ''),
               onlinePayType: state.selectedOnlinePayType,
