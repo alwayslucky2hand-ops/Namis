@@ -3971,7 +3971,7 @@
       const isReturned = hasReturnRecord || s.includes('退') || s.includes('換');
 
       let stage = 1; 
-      if (s.includes('已收貨') || s === '收貨' || s.includes('已簽收') || s.includes('簽收') || s === '完成') {
+      if (isReturned || s.includes('已收貨') || s === '收貨' || s.includes('已簽收') || s.includes('簽收') || s === '完成') {
         stage = 5; 
       } else if (s.includes('已到貨') || s.includes('到貨')) {
         stage = 4; 
@@ -4072,10 +4072,17 @@
         }).join('');
 
         
+        let displayStatusText = order.orderStatus;
         let badgeClass = 'bg-[#111111] text-white';
-        if (isCancelled) badgeClass = 'bg-[#777777] text-white';
-        else if (isReturned) badgeClass = 'bg-[#B91C1C] text-white';
-        else if (isReceived) badgeClass = 'bg-[#15803D] text-white';
+        if (isCancelled) {
+          displayStatusText = '已取消';
+          badgeClass = 'bg-[#777777] text-white';
+        } else if (isReturned) {
+          displayStatusText = '退貨處理中';
+          badgeClass = 'bg-[#B91C1C] text-white';
+        } else if (isReceived) {
+          badgeClass = 'bg-[#15803D] text-white';
+        }
 
         
         const itemsHtml = order.items.map(function(item) {
@@ -4100,7 +4107,7 @@
                 '申請售後' +
               '</button>';
           } else if (isReturned) {
-            actionBtnHtml = '<span class="text-[11px] text-[#B91C1C]">已申請</span>';
+            actionBtnHtml = '<span class="text-[11px] text-[#B91C1C] font-medium">退貨處理中</span>';
           } else if (isCancelled) {
             actionBtnHtml = '<span class="text-[11px] text-[#888888]">已取消</span>';
           } else {
@@ -4128,15 +4135,25 @@
         
         let disconnectBanner = '';
         if (isCancelled) {
-          disconnectBanner = '<div class="p-3 bg-[#F5F5F5] hairline-b text-xs text-[#555555] flex items-center space-x-2">' +
-            '<span class="w-1.5 h-1.5 bg-[#777777] rounded-full"></span>' +
+          disconnectBanner = '<div class="p-3.5 sm:px-5 bg-[#F5F5F5] hairline-b text-xs text-[#555555] flex items-center space-x-2.5">' +
+            '<svg class="w-4 h-4 shrink-0 text-[#777777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>' +
             '<span>此訂單已中斷取消，品項已退回至購物車。</span>' +
             '</div>';
         } else if (isReturned) {
-          disconnectBanner = '<div class="p-3 bg-[#FEF2F2] hairline-b text-xs msg-red flex items-center space-x-2">' +
-            '<span class="w-1.5 h-1.5 bg-[#B91C1C] rounded-full"></span>' +
-            '<span>此訂單已完成簽收，目前正處於退換貨售後處理流程中。</span>' +
+          disconnectBanner = '<div class="p-3.5 sm:px-5 bg-[#FEF2F2] hairline-b text-xs msg-red flex items-start sm:items-center space-x-2.5 leading-relaxed">' +
+            '<svg class="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>' +
+            '<span>退貨處理中：已受理您的退換貨申請，將會有專人前往收／換貨，請留意聯繫通知。</span>' +
             '</div>';
+        } else if (currentStage === 4) {
+          disconnectBanner = '<div class="p-3.5 sm:px-5 bg-[#FAFAFA] hairline-b flex items-center justify-between gap-3">' +
+            '<div class="flex items-center space-x-2.5 text-xs text-[#111111] leading-relaxed">' +
+              '<svg class="w-4 h-4 shrink-0 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><polyline points="16 18 18 20 22 16"/></svg>' +
+              '<span>商品已到貨，確認無誤請點選右側「確認收貨」</span>' +
+            '</div>' +
+            '<button type="button" data-confirm-receive="' + order.orderNo + '" title="確認收貨" aria-label="確認收貨" class="w-11 h-11 btn-minimal-dark flex items-center justify-center shrink-0">' +
+              '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+            '</button>' +
+          '</div>';
         }
 
         
@@ -4168,7 +4185,7 @@
             '<div class="space-y-1">' +
               '<div class="flex items-center space-x-2.5">' +
                 '<span class="text-xs font-mono font-medium text-[#111111]">' + order.orderNo + '</span>' +
-                '<span class="px-2 py-0.5 text-[11px] ' + badgeClass + '">' + (isCancelled ? '已取消' : order.orderStatus) + '</span>' +
+                '<span class="px-2 py-0.5 text-[11px] ' + badgeClass + '">' + displayStatusText + '</span>' +
                 '<span class="px-2 py-0.5 text-[11px] hairline-border bg-white text-[#111111]">' + order.payMethod + '</span>' +
               '</div>' +
               '<div class="text-xs text-[#666666]">' +
@@ -4261,6 +4278,29 @@
         });
 
         
+        const confirmReceiveBtn = card.querySelector('[data-confirm-receive="' + order.orderNo + '"]');
+        if (confirmReceiveBtn) {
+          confirmReceiveBtn.addEventListener('click', function() {
+            const rollbackOrders = JSON.parse(JSON.stringify(state.orders));
+            const rollbackAllOrders = JSON.parse(JSON.stringify(state.allOrders || []));
+            state.orders.forEach(function(o) {
+              if (o.orderNo === order.orderNo && o.memberId === state.currentMember.memberId) {
+                o.orderStatus = '收貨';
+              }
+            });
+            if (Array.isArray(state.allOrders)) {
+              state.allOrders.forEach(function(o) {
+                if (o.orderNo === order.orderNo && o.memberId === state.currentMember.memberId) {
+                  o.orderStatus = '收貨';
+                }
+              });
+            }
+            renderOrdersView();
+            updateOrderStage(order.orderNo, '收貨', confirmReceiveBtn, rollbackOrders, rollbackAllOrders);
+          });
+        }
+
+        
         const cancelBtn = card.querySelector('[data-cancel-order="' + order.orderNo + '"]');
         if (cancelBtn) {
           cancelBtn.addEventListener('click', function() {
@@ -4284,7 +4324,7 @@
       });
     }
 
-    async function updateOrderStage(orderNo, newStatus, triggerBtn) {
+    async function updateOrderStage(orderNo, newStatus, triggerBtn, rollbackOrders, rollbackAllOrders) {
       if (!state.currentMember) return;
       try {
         const res = await runWithButtonProgress(triggerBtn, null, '更新狀態', function() {
@@ -4295,14 +4335,26 @@
           });
         });
         if (res.status !== 'success') {
+          if (rollbackOrders) state.orders = rollbackOrders;
+          if (rollbackAllOrders) state.allOrders = rollbackAllOrders;
+          renderOrdersView();
           showToast(res.message || '更新訂單狀態失敗', 'error');
           return;
         }
         state.orders = res.data.orders;
+        if (Array.isArray(state.allOrders)) {
+          state.allOrders = state.allOrders.map(function(existing) {
+            const updated = res.data.orders.find(function(u) { return u._rowId === existing._rowId; });
+            return updated || existing;
+          });
+        }
         state.returns = res.data.returns;
         renderOrdersView();
-        showToast('訂單 ' + orderNo + ' 已更新為「' + newStatus + '」', 'success');
+        showToast(newStatus === '收貨' ? '已完成確認收貨' : ('訂單 ' + orderNo + ' 已更新為「' + newStatus + '」'), 'success');
       } catch (err) {
+        if (rollbackOrders) state.orders = rollbackOrders;
+        if (rollbackAllOrders) state.allOrders = rollbackAllOrders;
+        renderOrdersView();
         showToast('操作發生錯誤: ' + err.message, 'error');
       }
     }
