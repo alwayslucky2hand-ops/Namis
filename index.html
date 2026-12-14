@@ -5863,7 +5863,8 @@
               document.getElementById('cartDrawerBackdrop').classList.add('hidden');
               switchMainView('orders');
               if (isBankTransfer) {
-                showToast('訂單 ' + resData.orderNo + ' 已建立！提醒您：若 7 日內未完成轉帳與審核，商品將自動退回購物車。', 'success');
+                const notifyHint = resData.distributorNotified ? '並已發送 Email 通知經銷商核對入帳！' : '！';
+                showToast('訂單 ' + resData.orderNo + ' 已轉為「下訂」' + notifyHint + '提醒您：若 7 日內未完成轉帳與審核，商品將自動退回購物車。', 'success');
               } else if (resData.willUpgradeOnPayment && !isDistributorMember(state.currentMember)) {
                 showToast('訂單 ' + resData.orderNo + ' 建立成功！單筆滿 NT$ 28,000，將於確認收款完成後自動晉升為 VIP 會員（下次起享 85 折優惠）！', 'success');
               } else {
